@@ -17,7 +17,7 @@
 // never read a half-written manifest. finalize.py preserves these keys.
 import fs from "node:fs";
 
-const UA = "LinguaGuessr/1.0 (Levelbrook demo; https://levelbrook.com)";
+const UA = "LinguaGuessr/1.0 (+https://linguaguessr-game.pages.dev)";
 const PER = Number(process.env.ACCENT_PER || 24);   // target speakers per language
 const MAXN = Number(process.env.ACCENT_MAXN || 44); // highest GMU index to probe
 const MIN_KEEP = 3;                                  // skip a language with fewer than this

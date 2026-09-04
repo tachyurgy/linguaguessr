@@ -5,7 +5,6 @@ import { burst } from "./confetti.js";
 import AudioPlayer from "./audio.jsx";
 import MapGuess from "./map.jsx";
 import About from "./about.jsx";
-import Support, { SupportStrip } from "./support.jsx";
 import { reportBadAudio } from "./report.js";
 
 const REGION_EMOJI = {
@@ -58,7 +57,6 @@ export default function App() {
   const [route, setRoute] = useState(() => (parseHash() === "about" ? "about" : "play"));
   const [menuOpen, setMenuOpen] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
-  const [supportOpen, setSupportOpen] = useState(false);
   const [toast, setToast] = useState(null);
   const [stats, setStats] = useState(() => E.loadStats());
   const [game, setGame] = useState(null);
@@ -173,21 +171,20 @@ export default function App() {
       ) : complete ? (
         <div className="narrow"><Summary game={game} stats={stats}
           onAgain={() => game.mode === "daily" ? start("map", "classic") : start(game.modeKey, game.mode)}
-          onMenu={() => setMenuOpen(true)} onShare={showToast} onSupport={() => setSupportOpen(true)} /></div>
+          onMenu={() => setMenuOpen(true)} onShare={showToast} /></div>
       ) : (
         <GameView manifest={manifest} game={game} setGame={setGame} stats={stats} setStats={setStats} />
       )}
 
-      {menuOpen && <Menu manifest={manifest} current={game} stats={stats} onPick={start} onAbout={goAbout} onHow={() => { setHowOpen(true); setMenuOpen(false); }} onSupport={() => { setSupportOpen(true); setMenuOpen(false); }} onClose={() => setMenuOpen(false)} />}
+      {menuOpen && <Menu manifest={manifest} current={game} stats={stats} onPick={start} onAbout={goAbout} onHow={() => { setHowOpen(true); setMenuOpen(false); }} onClose={() => setMenuOpen(false)} />}
       {howOpen && <HowTo onClose={() => setHowOpen(false)} />}
-      {supportOpen && <Support onClose={() => setSupportOpen(false)} />}
       {toast && <div className="toast">{toast}</div>}
     </Shell>
   );
 }
 
 // ===== Menu (replaces the old home screen) =====
-function Menu({ manifest, current, stats, onPick, onAbout, onHow, onSupport, onClose }) {
+function Menu({ manifest, current, stats, onPick, onAbout, onHow, onClose }) {
   const dailyDone = E.dailyDoneToday(stats);
   const streak = stats.streak || 0;
   return (
@@ -233,11 +230,7 @@ function Menu({ manifest, current, stats, onPick, onAbout, onHow, onSupport, onC
         <div className="menu-foot">
           <button className="linklike" onClick={onHow}>How to play</button>
           <span className="dotsep">·</span>
-          <button className="linklike" onClick={onSupport}>☕ Support</button>
-          <span className="dotsep">·</span>
-          <button className="linklike" onClick={onAbout}>About — a demo by Levelbrook</button>
-          <span className="dotsep">·</span>
-          <a className="linklike" href="mailto:levelbrookteam@gmail.com">levelbrookteam@gmail.com</a>
+          <button className="linklike" onClick={onAbout}>About the project</button>
         </div>
         <p className="faint" style={{ textAlign: "center", fontSize: 12.5, margin: "10px 0 0" }}>
           {manifest.languages.length} languages · {(manifest.count + (manifest.accents?.length || 0)).toLocaleString()} clips
@@ -261,7 +254,7 @@ function EmptyMode({ onMenu }) {
 }
 
 // ===== Summary =====
-function Summary({ game, stats, onAgain, onMenu, onShare, onSupport }) {
+function Summary({ game, stats, onAgain, onMenu, onShare }) {
   const total = game.scores.reduce((a, b) => a + b, 0);
   const rank = E.rankFor(total);
   const daily = game.mode === "daily";
@@ -296,7 +289,6 @@ function Summary({ game, stats, onAgain, onMenu, onShare, onSupport }) {
       <button className="linklike" style={{ display: "block", margin: "14px auto 0", color: "var(--accent2)" }} onClick={onMenu}>
         {daily ? "Choose another mode →" : "Try a different mode →"}
       </button>
-      <SupportStrip onOpen={onSupport} />
     </div>
   );
 }
@@ -457,7 +449,7 @@ function SpeedMeter({ startRef }) {
 }
 
 // A discreet "this clip is bad" flag under the player. Posts the clip's id +
-// metadata to the Levelbrook Rails ingest so dead-air / garbled / mislabeled
+// metadata to the corpus-QA ingest so dead-air / garbled / mislabeled
 // clips can be reviewed and pruned from the corpus. Self-contained: it owns its
 // own idle → sending → done/error state and never blocks gameplay.
 function ReportAudio({ clip }) {
@@ -621,13 +613,12 @@ function Shell({ children, variant = "page", onBrand, onMenu, onHow, onAbout }) 
           {onHow && <button className="iconbtn" title="How to play" onClick={onHow}>?</button>}
           {onMenu && <button className="menubtn" onClick={onMenu}>Menu</button>}
           {!onMenu && onAbout && <button className="iconbtn" title="About" onClick={onAbout}>ⓘ</button>}
-          <a className="hire" href="https://consulting.levelbrook.com/?ref=linguaguessr" target="_blank" rel="noreferrer" title="Levelbrook builds software like this — hire our team">Hire us</a>
         </div>
       </div>
       {children}
       {!game && (
         <div className="foot narrow">
-          <div className="by">A demo by <b>Levelbrook</b>, a senior software consulting practice · <a href="#/about" onClick={(e) => { e.preventDefault(); onAbout?.(); }}>who we are</a> · <a href="https://levelbrook.com" target="_blank" rel="noreferrer">levelbrook.com</a> · <a href="mailto:levelbrookteam@gmail.com">levelbrookteam@gmail.com</a></div>
+          <div className="by">An independent side project · <a href="#/about" onClick={(e) => { e.preventDefault(); onAbout?.(); }}>how it was built</a></div>
           <div style={{ marginTop: 4 }}>Audio: Google FLEURS (CC BY 4.0) · Accent Mode: The Speech Accent Archive</div>
         </div>
       )}

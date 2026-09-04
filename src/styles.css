@@ -495,7 +495,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .inspire{font-size:15.5px;color:var(--muted);max-width:56ch;margin:15px auto 0;line-height:1.65}
 .inspire b{color:var(--ink);font-weight:600}
 
-/* Levelbrook attribution badge (top of hero) */
+/* Attribution badge (top of hero) */
 .lb-badge{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;cursor:pointer;
   font-size:12.5px;font-weight:600;letter-spacing:.02em;color:var(--muted);
   background:var(--panel);border:1px solid var(--line2);padding:6px 14px;border-radius:999px;
@@ -504,7 +504,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .lb-badge:hover{transform:translateY(-1px);border-color:var(--accent);color:var(--ink)}
 .lb-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(94,242,192,.18)}
 
-/* Levelbrook promo banner (above stats) */
+/* Promo banner (above stats) */
 .lb-promo{display:flex;gap:18px;align-items:flex-start;margin:26px 0 18px;padding:22px 24px;border-radius:22px;
   background:linear-gradient(120deg,rgba(94,242,192,.14),rgba(124,199,255,.10));border:1px solid var(--line2)}
 .lb-promo-mark{flex:none;font-size:34px;line-height:1;width:60px;height:60px;border-radius:16px;display:grid;place-items:center;

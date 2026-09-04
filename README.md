@@ -3,9 +3,9 @@
 **Hear the world. Guess where.** A "GeoGuessr for the ear": you hear a short fragment of
 real human speech and have to name the language — and drop a pin where on Earth it's spoken.
 
-**Live:** https://lingua.levelbrook.com
+**Live:** https://linguaguessr-game.pages.dev
 
-A demo by [Levelbrook Consulting](https://levelbrook.com) — a Rails & web engineering practice.
+An independent side project.
 This repo is the whole thing: a zero-backend React SPA plus the Python pipeline that builds and
 verifies its audio corpus.
 
@@ -109,7 +109,7 @@ Attribution license, **verifies the CC license per video before downloading a si
 records the required attribution (creator, channel, source URL) for each clip. The intent is to be
 able to drop the legacy clips and ship a clean CC-only corpus.
 
-If you are a creator and want a clip of yours removed, contact **levelbrookteam@gmail.com**.
+If you are a creator and want a clip of yours removed, open an issue on this repository and it will be pulled from the corpus.
 
 ## Run it locally
 
@@ -144,5 +144,5 @@ AWS Translate. Zero-backend SPA.
 
 ---
 
-Built by **Levelbrook Consulting**. Questions or takedown requests: **levelbrookteam@gmail.com**.
+Questions or takedown requests: open an issue on this repository.
 No secrets are committed — credentials live in gitignored `.env` / `cloudflare-key.local` files.

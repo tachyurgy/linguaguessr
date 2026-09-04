@@ -11,7 +11,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const API = "https://datasets-server.huggingface.co/first-rows";
-const UA = "LinguaGuessr/1.0 (Levelbrook demo; https://levelbrook.com)";
+const UA = "LinguaGuessr/1.0 (+https://linguaguessr-game.pages.dev)";
 const OUT_DIR = "public/sentence-clips";
 const MANIFEST = "public/manifest.json";
 const CLIPS_PER_LANG = Number(process.env.CLIPS_PER_LANG || 12);

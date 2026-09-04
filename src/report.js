@@ -1,17 +1,15 @@
-// Sends a "this clip's audio is bad" flag to the Levelbrook Rails ingest
-// (Hetzner box, demo.levelbrook.com). The API key below is a shared spam
-// deterrent, not real auth — it ships in this client bundle by design; the
-// server also restricts the endpoint to this origin via CORS.
+// Sends a "this clip's audio is bad" flag to a same-origin Pages Function,
+// which forwards it on to the corpus-QA ingest. Keeping the hop server-side
+// means the private ingest host never appears in a visitor's network tab.
 
-const ENDPOINT = "https://demo.levelbrook.com/api/v1/bad_audio_reports";
-const API_KEY = "lb_lingua_f7ccce410a103c600c4bf1947a93fc9c";
+const ENDPOINT = "/api/report-audio";
 
 // Fire a report. Resolves on success, throws on any non-2xx / network error so
 // the caller can show a "couldn't send" state. Fire-and-forget from the UI.
 export async function reportBadAudio(clip, reason = "") {
   const res = await fetch(ENDPOINT, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Api-Key": API_KEY },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       clip_id: clip?.id || "",
       clip_url: clip?.url || "",

@@ -1,74 +1,67 @@
 export default function About({ onHome }) {
   return (
     <div className="about fadein">
-      <span className="kicker">A demo by Levelbrook</span>
+      <span className="kicker">About the project</span>
       <h1 className="lead">
-        Senior <span className="g">software engineering consultants</span> for teams that need a real
-        engineer on the team this week.
+        A listening game built on a <span className="g">hand-verified corpus</span> of real,
+        unscripted speech.
       </h1>
       <p className="big" style={{ fontSize: 18 }}>
-        Levelbrook is a principal-led consulting practice — not a body shop with a bench it can't fill.
-        The engineer who answers your email is the one doing the work. We aren't boxed into one stack:
-        Ruby on Rails is our strongest and most-requested, with Python, Node and AWS right alongside.
-        LinguaGuessr is a weekend-sized demo of that range end to end — data pipeline, React front end,
-        global edge deploy.
+        Most language-ID demos train you on studio-clean recitations of the same handful of
+        European languages. LinguaGuessr plays you the real thing: 15–20 second fragments of
+        native speakers talking the way people actually talk, across 38 languages — including
+        minority and Indigenous ones that almost never show up in a speech dataset.
       </p>
 
       <div className="cards3">
         <div className="svc card">
-          <div className="ic">🔧</div>
-          <h3>Senior, drop-in</h3>
-          <p>Staff augmentation that actually augments. Experienced engineers who ship from week one, backed by a small network of vetted senior people.</p>
+          <div className="ic">🎧</div>
+          <h3>1,851 clips</h3>
+          <p>Every clip is a fragment of continuous native speech, trimmed to the point where you can hear rhythm and phonology rather than one isolated word.</p>
         </div>
         <div className="svc card">
-          <div className="ic">⚡</div>
-          <h3>Performance &amp; scale</h3>
-          <p>Query optimization, Postgres and background-job pipelines, AWS cost and infrastructure. We make slow, expensive systems fast and cheap.</p>
+          <div className="ic">✅</div>
+          <h3>Whisper-verified</h3>
+          <p>Each clip was run through Whisper large-v3 for language detection, and anything that disagreed with its label — or came back as dead air — was dropped rather than guessed at.</p>
         </div>
         <div className="svc card">
-          <div className="ic">🔌</div>
-          <h3>APIs &amp; integration</h3>
-          <p>Third-party integrations, OAuth/SSO, the connective tissue between systems — built cleanly so it keeps working after we hand it off.</p>
+          <div className="ic">🌍</div>
+          <h3>Scored by geography</h3>
+          <p>Naming the language is only half of it. You place it on the map, and partial credit falls off with distance, language family, and region.</p>
         </div>
       </div>
 
-      <h2 className="display" style={{ fontSize: 26, marginTop: 28 }}>What we do</h2>
+      <h2 className="display" style={{ fontSize: 26, marginTop: 28 }}>How it was built</h2>
       <div className="pills">
-        <span className="pill">Ruby on Rails</span>
-        <span className="pill">Python &amp; FastAPI</span>
-        <span className="pill">Node &amp; TypeScript</span>
-        <span className="pill">Staff augmentation</span>
-        <span className="pill">API &amp; integration builds</span>
-        <span className="pill">Performance &amp; scaling</span>
-        <span className="pill">PostgreSQL</span>
-        <span className="pill">AWS infrastructure</span>
-        <span className="pill">AI / LLM tooling</span>
+        <span className="pill">Python corpus pipeline</span>
+        <span className="pill">MLX Whisper large-v3</span>
+        <span className="pill">React + Vite</span>
+        <span className="pill">Leaflet</span>
+        <span className="pill">Cloudflare Pages</span>
+        <span className="pill">R2 object storage</span>
       </div>
 
       <p className="muted">
-        Backend-focused, full-stack when it counts, conversant across stacks, US-based, and direct. No
-        account managers between you and the code. Rails is where we go deepest — but the job is shipping
-        the right thing, not defending a framework. If your team needs a senior engineer who can land in
-        an existing codebase and start shipping, that's the whole job.
+        The corpus is the hard part. A build script pulls candidate audio, segments it into
+        clips, runs language detection over each one, and drops everything it cannot confirm.
+        What survives gets a map point, a language family, and a difficulty score, and is
+        written into a single manifest the front end reads. The game itself is a static React
+        app — no server, no accounts — with the audio served from object storage at the edge, so
+        a round starts playing about as fast as you can click.
       </p>
 
       <div className="cta">
-        <h2 className="display">Need a senior engineer this week?</h2>
-        <p className="muted">Tell us what you're building or what's on fire. You'll talk to the person who'd be doing the work.</p>
+        <h2 className="display">Think you can hear the difference?</h2>
+        <p className="muted">Five rounds. Name the language, drop a pin, see how close you got.</p>
         <div className="btnrow">
-          <a className="btn" href="https://levelbrook.com" target="_blank" rel="noreferrer" style={{ width: "auto" }}>
-            Hire us →
-          </a>
-          <button className="btn ghost" style={{ width: "auto" }} onClick={onHome}>▶ Play LinguaGuessr</button>
+          <button className="btn" style={{ width: "auto" }} onClick={onHome}>▶ Play LinguaGuessr</button>
         </div>
-        <p className="muted" style={{ marginTop: 14, marginBottom: 0 }}>
-          Or email us directly: <a href="mailto:levelbrookteam@gmail.com">levelbrookteam@gmail.com</a>
-        </p>
       </div>
 
       <p className="faint" style={{ fontSize: 13 }}>
-        Audio: native-speaker recordings from <a href="https://lingualibre.org" target="_blank" rel="noreferrer">Lingua Libre</a> /
-        Wikimedia Commons, used under their Creative Commons licenses. LinguaGuessr is an independent demo and isn't affiliated with those projects.
+        Accent Mode audio: the <a href="https://accent.gmu.edu" target="_blank" rel="noreferrer">Speech Accent Archive</a> (George Mason University).
+        Additional clips from <a href="https://lingualibre.org" target="_blank" rel="noreferrer">Lingua Libre</a> / Wikimedia Commons under their
+        Creative Commons licenses. LinguaGuessr is an independent project and isn't affiliated with those projects.
       </p>
     </div>
   );

@@ -7,7 +7,7 @@
 //   node scripts/clips-to-r2.mjs --no-upload  # only rewrite manifest URLs
 //
 // Auth: a Cloudflare API token with R2 write, in CLOUDFLARE_API_TOKEN (falls back
-// to LEVELBROOK_CF_DEPLOY_TOKEN). Uses the bearer-token R2 object API (no S3 keys).
+// Uses the bearer-token R2 object API (no S3 keys).
 // Bucket `linguaguessr-clips` has public access enabled, so objects serve straight
 // from the r2.dev URL; <audio> plays them cross-origin with no CORS needed.
 //
@@ -21,11 +21,11 @@ const PUBLIC_BASE = "https://pub-9a4845be63e04f32b9b11b62f9aa2075.r2.dev";
 const API = `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT}/r2/buckets/${BUCKET}/objects`;
 const LOCAL = "public/sentence-clips";
 const MANIFEST = "public/manifest.json";
-const TOKEN = process.env.CLOUDFLARE_API_TOKEN || process.env.LEVELBROOK_CF_DEPLOY_TOKEN;
+const TOKEN = process.env.CLOUDFLARE_API_TOKEN;
 const doUpload = !process.argv.includes("--no-upload");
 const CONC = 12;
 
-if (doUpload && !TOKEN) { console.error("No CLOUDFLARE_API_TOKEN / LEVELBROOK_CF_DEPLOY_TOKEN — cannot upload."); process.exit(1); }
+if (doUpload && !TOKEN) { console.error("No CLOUDFLARE_API_TOKEN — cannot upload."); process.exit(1); }
 
 async function head(file) {
   try { const r = await fetch(`${PUBLIC_BASE}/${file}`, { method: "HEAD" }); return r.ok; } catch { return false; }

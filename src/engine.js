@@ -452,6 +452,8 @@ export function roundSquare(points) {
   if (points >= 700) return "🟧";
   return "🟥";
 }
+const SHARE_URL = "linguaguessr-game.pages.dev";
+
 export function shareText({ scores, total, daily, streak }) {
   const squares = scores.map(roundSquare).join("");
   const head = daily ? `🌍 LinguaGuessr Daily #${dailyNumber()}` : "🌍 LinguaGuessr";
@@ -462,7 +464,7 @@ export function shareText({ scores, total, daily, streak }) {
     squares,
   ];
   if (daily && streak > 0) lines.push(`🔥 ${streak}-day streak`);
-  lines.push("lingua.levelbrook.com");
+  lines.push(SHARE_URL);
   return lines.join("\n");
 }
 

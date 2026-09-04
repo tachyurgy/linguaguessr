@@ -15,7 +15,7 @@
  */
 
 const API = "https://commons.wikimedia.org/w/api.php";
-const UA = "LinguaGuessr/1.0 (Levelbrook demo; https://levelbrook.com)";
+const UA = "LinguaGuessr/1.0 (+https://linguaguessr-game.pages.dev)";
 const CLIPS_PER_LANG = 34;        // sampled per language
 const MIN_DUR = 0.45, MAX_DUR = 6; // seconds — drop too-short / too-long
 const FETCH_POOL = 120;            // candidates pulled before sampling
