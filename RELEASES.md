@@ -9,6 +9,38 @@ Deploy command: `npm run build && npx wrangler pages deploy dist --project-name=
 
 ---
 
+## 2026-09-04 — Ship Esri's full required attribution for the basemap *(PENDING DEPLOY — not yet live)*
+
+- **What deployed:** nothing yet. This entry is committed on `master` but **has not been
+  deployed**; lingua.levelbrook.com is still serving the previous bundle (`index-D0Khq6Kn.js`).
+  The next deploy will ship `index-DHHS6sXq.js`.
+- **Changed:** the Leaflet attribution for the Esri dark-canvas layer. The basemap swap in the
+  entry below changed the tile URL but shortened the credit to `Tiles © Esri`, which drops the
+  data providers Esri itself requires. Esri publishes the required string as the service's own
+  `copyrightText` (`.../World_Dark_Gray_Base/MapServer?f=pjson`):
+  **"Esri, HERE, Garmin, (c) OpenStreetMap contributors, and the GIS user community"** — the
+  OpenStreetMap credit matters, since the layer is OSM-derived and ODbL requires it. The map now
+  renders `Tiles © Esri — Esri, HERE, Garmin, © OpenStreetMap contributors, and the GIS user
+  community`. Only the attribution string changed; the tile URL, the basemap, and all branding
+  are untouched.
+- **How (not yet run):** `npm run build` then
+  `CLOUDFLARE_API_TOKEN=$LEVELBROOK_CF_DEPLOY_TOKEN CLOUDFLARE_ACCOUNT_ID=a67eceeb4b89d2d4171ed209e87c9456
+  npx wrangler pages deploy dist --project-name=linguaguessr --branch=main --commit-dirty=true`
+- **Verified (locally only):** re-audited the CARTO regression end to end before touching anything.
+  A raw `curl` of `https://a.basemaps.cartocdn.com/dark_all/3/4/2@2x.png` returns **HTTP 200,
+  image/png, 29,278 bytes** and the decoded image carries "API KEY REQUIRED —
+  carto.com/basemaps/apikey" diagonally across it, confirming the failure mode is invisible to
+  any status-code or console assertion. `src/map.jsx` is the repo's **only** hardcoded tile URL
+  (grepped the whole working tree). The current `master` build reproduces the live bundle hash
+  `index-D0Khq6Kn.js` exactly and already serves Esri, and headless Chromium against
+  **https://lingua.levelbrook.com** showed 16/16 tiles loaded from `server.arcgisonline.com`,
+  zero HTTP 4xx/5xx, and no watermark — so production was already clean before this change.
+  With the attribution fix applied, a local build served over http and driven with the cached
+  Playwright Chromium at 1400×950 again showed 16/16 Esri tiles, no watermark, the full credit
+  line rendered in the map's attribution control, and the Levelbrook branding ("Hire us", footer)
+  intact. Screenshots (CARTO before / Esri after / live prod / the raw watermarked tile) are in
+  `~/Desktop/lingaguessr-basemap-verification-2026-09-04/`.
+
 ## 2026-09-04 — Fix the basemap: CARTO now watermarks keyless tiles
 
 - **What deployed:** lingua.levelbrook.com (deployment `ac4f088b`, Production/branch `main`,

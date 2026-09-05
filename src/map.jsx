@@ -64,7 +64,10 @@ export default function MapGuess({ round, onPick, guess, answer, revealed, homel
     // now stamps "API KEY REQUIRED" across every tile for keyless callers —
     // this one is keyless and stays clean.
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
-      attribution: "Tiles &copy; Esri", maxZoom: 12, noWrap: true, keepBuffer: 4,
+      // Esri publishes the required credit as the service's own copyrightText;
+      // it covers the OpenStreetMap-derived data underneath, so ship it verbatim.
+      attribution: "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community",
+      maxZoom: 12, noWrap: true, keepBuffer: 4,
     }).addTo(map);
     map.on("click", (e) => {
       if (!onPickRef.current) return;
