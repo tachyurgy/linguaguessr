@@ -9,6 +9,19 @@ Deploy command: `npm run build && npx wrangler pages deploy dist --project-name=
 
 ---
 
+## 2026-09-21 — SEO surface + tracker on master
+- **What deployed:** https://lingua.levelbrook.com (Pages project `linguaguessr`), same game, now discoverable.
+- **Changed:** `public/robots.txt` + `public/sitemap.xml` (the SPA had neither, and Pages served
+  `index.html` for `/sitemap.xml` so Search Console had nothing to read); canonical, og:url/og:image,
+  Twitter card and a `WebApplication` JSON-LD block in `index.html`; rewritten meta description
+  (says what the game is, with the corpus numbers). Ported the lbtrack wiring that only existed
+  on the `neutral` branch onto `master`: `public/lb.js`, `functions/e.js`, the `/lb.js` script tag.
+- **How:** `npm run build` → prune `dist/sentence-clips dist/cc-clips dist/manifest.json.bak.*` →
+  `cp -R dist /private/tmp/claude-501/lingua-build` → `npx wrangler pages deploy /private/tmp/claude-501/lingua-build
+  --project-name=linguaguessr --branch=main --commit-dirty=true` from the repo root (Functions compile from `./functions`).
+- **Verified:** live `/sitemap.xml` is XML with the one URL, `/robots.txt` points at it, `POST /e` → `{"ok":true}`,
+  `/lb.js` is `application/javascript`, JSON-LD present in the live HTML.
+
 ## 2026-09-04 — Ship Esri's full required attribution for the basemap *(PENDING DEPLOY — not yet live)*
 
 - **What deployed:** nothing yet. This entry is committed on `master` but **has not been
