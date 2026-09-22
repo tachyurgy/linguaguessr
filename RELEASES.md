@@ -9,6 +9,22 @@ Deploy command: `npm run build && npx wrangler pages deploy dist --project-name=
 
 ---
 
+## 2026-09-21 — Attribution + play events (evening)
+- **What deployed:** https://lingua.levelbrook.com (Pages project `linguaguessr`), bundle `index-C_xADIqg.js`.
+- **Changed:** the `tracking` read showed LinguaGuessr is the only product pulling real humans this week
+  (57 likely-human sessions in 7 days, 44 of them on 9/21 from the r/WebGames post; 397 guesses, 73 completed
+  games, 30 "play again", 8 returning visitors) but the game emitted no play events and the share card carried
+  an untagged URL. Now: `window.lbtrack` custom events `game_complete` (mode, modeKey, total), `share_copy`
+  (daily, total) and `play_again` (from); the share card's last line is `lingua.levelbrook.com/?ref=share` so
+  pasted score cards attribute; the topbar "Hire us" goes straight to `levelbrook.com/hire/?ref=linguaguessr`
+  (was `consulting.levelbrook.com`, a dead host that 301s to the home page) and the About page CTA to
+  `levelbrook.com/hire/?ref=linguaguessr-about`.
+- **How:** `npm run build` → rsync `dist/` minus `sentence-clips cc-clips manifest.json.bak.*` (clips are on R2) to a
+  scratch dir → `npx wrangler pages deploy <scratch> --project-name=linguaguessr --branch=main --commit-dirty=true`
+  from the repo root (Functions bundle uploaded).
+- **Verified:** live HTML references `index-C_xADIqg.js`; that bundle contains all three event names, both hire
+  URLs and the `?ref=share` line; `POST /e` → `{"ok":true}`.
+
 ## 2026-09-21 — SEO surface + tracker on master
 - **What deployed:** https://lingua.levelbrook.com (Pages project `linguaguessr`), same game, now discoverable.
 - **Changed:** `public/robots.txt` + `public/sitemap.xml` (the SPA had neither, and Pages served

@@ -462,7 +462,7 @@ export function shareText({ scores, total, daily, streak }) {
     squares,
   ];
   if (daily && streak > 0) lines.push(`🔥 ${streak}-day streak`);
-  lines.push("lingua.levelbrook.com");
+  lines.push("lingua.levelbrook.com/?ref=share");
   return lines.join("\n");
 }
 

@@ -56,7 +56,7 @@ export default function About({ onHome }) {
         <h2 className="display">Need a senior engineer this week?</h2>
         <p className="muted">Tell us what you're building or what's on fire. You'll talk to the person who'd be doing the work.</p>
         <div className="btnrow">
-          <a className="btn" href="https://levelbrook.com" target="_blank" rel="noreferrer" style={{ width: "auto" }}>
+          <a className="btn" href="https://levelbrook.com/hire/?ref=linguaguessr-about" target="_blank" rel="noreferrer" style={{ width: "auto" }}>
             Hire us →
           </a>
           <button className="btn ghost" style={{ width: "auto" }} onClick={onHome}>▶ Play LinguaGuessr</button>

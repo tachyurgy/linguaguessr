@@ -172,7 +172,7 @@ export default function App() {
         <div className="narrow center"><EmptyMode onMenu={() => setMenuOpen(true)} /></div>
       ) : complete ? (
         <div className="narrow"><Summary game={game} stats={stats}
-          onAgain={() => game.mode === "daily" ? start("map", "classic") : start(game.modeKey, game.mode)}
+          onAgain={() => { window.lbtrack?.("play_again", { from: game.mode }); game.mode === "daily" ? start("map", "classic") : start(game.modeKey, game.mode); }}
           onMenu={() => setMenuOpen(true)} onShare={showToast} onSupport={() => setSupportOpen(true)} /></div>
       ) : (
         <GameView manifest={manifest} game={game} setGame={setGame} stats={stats} setStats={setStats} />
@@ -272,7 +272,7 @@ function Summary({ game, stats, onAgain, onMenu, onShare, onSupport }) {
   }, []);
   const share = E.shareText({ scores: game.scores, total, daily, streak });
   const copy = async () => {
-    try { await navigator.clipboard.writeText(share); onShare(daily ? "Daily card copied — go flex 🌍" : "Score copied — go flex 🌍"); }
+    try { await navigator.clipboard.writeText(share); window.lbtrack?.("share_copy", { daily, total }); onShare(daily ? "Daily card copied — go flex 🌍" : "Score copied — go flex 🌍"); }
     catch { onShare("Press and hold to copy"); }
   };
   return (
@@ -370,6 +370,7 @@ function GameView({ manifest, game, setGame, stats, setStats }) {
       if (idx >= E.ROUNDS) {
         const total = scores.reduce((a, b) => a + b, 0);
         setStats(E.saveGame(stats, { total, daily: g.mode === "daily" }));
+        window.lbtrack?.("game_complete", { mode: g.mode, modeKey: g.modeKey, total });
       }
       return { ...g, scores, idx, ...freshRound() };
     });
@@ -621,7 +622,7 @@ function Shell({ children, variant = "page", onBrand, onMenu, onHow, onAbout }) 
           {onHow && <button className="iconbtn" title="How to play" onClick={onHow}>?</button>}
           {onMenu && <button className="menubtn" onClick={onMenu}>Menu</button>}
           {!onMenu && onAbout && <button className="iconbtn" title="About" onClick={onAbout}>ⓘ</button>}
-          <a className="hire" href="https://consulting.levelbrook.com/?ref=linguaguessr" target="_blank" rel="noreferrer" title="Levelbrook builds software like this — hire our team">Hire us</a>
+          <a className="hire" href="https://levelbrook.com/hire/?ref=linguaguessr" target="_blank" rel="noreferrer" title="Levelbrook builds software like this — hire our team">Hire us</a>
         </div>
       </div>
       {children}
