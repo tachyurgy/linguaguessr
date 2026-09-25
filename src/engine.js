@@ -1,3 +1,4 @@
+import { BRAND } from "./brand.js";
 // engine.js — pure game logic: data, rng, geo, scoring, stats, sharing.
 
 export const ROUNDS = 5;
@@ -454,7 +455,7 @@ export function roundSquare(points) {
 }
 export function shareText({ scores, total, daily, streak }) {
   const squares = scores.map(roundSquare).join("");
-  const head = daily ? `🌍 LinguaGuessr Daily #${dailyNumber()}` : "🌍 LinguaGuessr";
+  const head = daily ? `🌍 ${BRAND.name} Daily #${dailyNumber()}` : `🌍 ${BRAND.name}`;
   const r = rankFor(total);
   const lines = [
     head,
@@ -462,7 +463,7 @@ export function shareText({ scores, total, daily, streak }) {
     squares,
   ];
   if (daily && streak > 0) lines.push(`🔥 ${streak}-day streak`);
-  lines.push("lingua.levelbrook.com/?ref=share");
+  lines.push(`${BRAND.host}/?ref=share`);
   return lines.join("\n");
 }
 

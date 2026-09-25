@@ -1,3 +1,4 @@
+import { BRAND } from "./brand.js";
 import { useState } from "react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -61,7 +62,7 @@ export default function Support({ onClose }) {
         </div>
 
         <p className="sup-lede">
-          I make small, strange, lovingly-built browser games — LinguaGuessr is one of them.
+          I make small, strange, lovingly-built browser games — {BRAND.name} is one of them.
           No ads, no trackers, no investors breathing down my neck. Just me, a code editor,
           and an unreasonable amount of coffee. If this game made your day a little better,
           you can keep me fueled and chasing the next one.
@@ -134,7 +135,7 @@ export function SupportStrip({ onOpen }) {
     <button className="support-strip" onClick={onOpen}>
       <span className="ss-emoji">☕</span>
       <span className="ss-text">
-        <b>Enjoying LinguaGuessr?</b>
+        <b>Enjoying {BRAND.name}?</b>
         <small>It's made by one person. Buy me a coffee or ride along on Patreon.</small>
       </span>
       <span className="ss-go">Support →</span>

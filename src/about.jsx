@@ -1,3 +1,4 @@
+import { BRAND } from "./brand.js";
 export default function About({ onHome }) {
   return (
     <div className="about fadein">
@@ -10,7 +11,7 @@ export default function About({ onHome }) {
         Levelbrook is a principal-led consulting practice — not a body shop with a bench it can't fill.
         The engineer who answers your email is the one doing the work. We aren't boxed into one stack:
         Ruby on Rails is our strongest and most-requested, with Python, Node and AWS right alongside.
-        LinguaGuessr is a weekend-sized demo of that range end to end — data pipeline, React front end,
+        {BRAND.name} is a weekend-sized demo of that range end to end — data pipeline, React front end,
         global edge deploy.
       </p>
 
@@ -56,10 +57,10 @@ export default function About({ onHome }) {
         <h2 className="display">Need a senior engineer this week?</h2>
         <p className="muted">Tell us what you're building or what's on fire. You'll talk to the person who'd be doing the work.</p>
         <div className="btnrow">
-          <a className="btn" href="https://levelbrook.com/hire/?ref=linguaguessr-about" target="_blank" rel="noreferrer" style={{ width: "auto" }}>
+          <a className="btn" href={`https://levelbrook.com/hire/?ref=${BRAND.ref}-about`} target="_blank" rel="noreferrer" style={{ width: "auto" }}>
             Hire us →
           </a>
-          <button className="btn ghost" style={{ width: "auto" }} onClick={onHome}>▶ Play LinguaGuessr</button>
+          <button className="btn ghost" style={{ width: "auto" }} onClick={onHome}>▶ Play {BRAND.name}</button>
         </div>
         <p className="muted" style={{ marginTop: 14, marginBottom: 0 }}>
           Or email us directly: <a href="mailto:levelbrookteam@gmail.com">levelbrookteam@gmail.com</a>
@@ -68,7 +69,7 @@ export default function About({ onHome }) {
 
       <p className="faint" style={{ fontSize: 13 }}>
         Audio: native-speaker recordings from <a href="https://lingualibre.org" target="_blank" rel="noreferrer">Lingua Libre</a> /
-        Wikimedia Commons, used under their Creative Commons licenses. LinguaGuessr is an independent demo and isn't affiliated with those projects.
+        Wikimedia Commons, used under their Creative Commons licenses. {BRAND.name} is an independent demo and isn't affiliated with those projects.
       </p>
     </div>
   );

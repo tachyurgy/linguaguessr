@@ -1,3 +1,4 @@
+import { BRAND } from "./brand.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as E from "./engine.js";
 import { FACTS, fallbackFact } from "./facts.js";
@@ -649,12 +650,12 @@ function Shell({ children, variant = "page", onBrand, onMenu, onHow, onAbout }) 
   return (
     <div className={"app" + (game ? " app-game" : "")}>
       <div className="topbar">
-        <div className="brand display" onClick={onBrand}><span className="globe">🌍</span> Lingua<b>Guessr</b></div>
+        <div className="brand display" onClick={onBrand}><span className="globe">🌍</span> {BRAND.a}<b>{BRAND.b}</b></div>
         <div className="topnav">
           {onHow && <button className="iconbtn" title="How to play" onClick={onHow}>?</button>}
           {onMenu && <button className="menubtn" onClick={onMenu}>Menu</button>}
           {!onMenu && onAbout && <button className="iconbtn" title="About" onClick={onAbout}>ⓘ</button>}
-          <a className="hire" href="https://levelbrook.com/hire/?ref=linguaguessr" target="_blank" rel="noreferrer" title="Levelbrook builds software like this — hire our team">Hire us</a>
+          <a className="hire" href={`https://levelbrook.com/hire/?ref=${BRAND.ref}`} target="_blank" rel="noreferrer" title="Levelbrook builds software like this — hire our team">Hire us</a>
         </div>
       </div>
       {children}
