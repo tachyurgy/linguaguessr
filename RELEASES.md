@@ -9,6 +9,18 @@ Deploy command: `npm run build && npx wrangler pages deploy dist --project-name=
 
 ---
 
+## 2026-09-24 — Daily-loop nudge on every results screen
+- **What deployed:** https://lingua.levelbrook.com (Pages project `linguaguessr`), bundle `index-c6s41nnI.js`.
+- **Changed:** the 9/24 `tracking` read showed returning players are the one thing working (14 of 110 likely-human
+  visitors in 9 days came back, one four times in a day, arriving with no referrer = bookmarks), but only 8 of 88
+  completed games in 7 days were the Daily. Every free-mode results screen now carries a "Today's Daily #N" card
+  (keeps/starts the streak) when the Daily is still open; the Daily results screen and a free game played after
+  the Daily show "Daily #N+1 unlocks in Xh Ym · come back to make it N 🔥". Clicks emit lbtrack `daily_nudge`.
+- **How:** `npm run build` → rsync `dist/` minus `sentence-clips cc-clips manifest.json.bak.*` to a scratch dir →
+  `npx wrangler pages deploy <scratch> --project-name=linguaguessr --branch=main --commit-dirty=true` from the repo root.
+- **Verified:** local Playwright run: Expert game → summary shows the Daily card → click → Daily plays → summary shows
+  the countdown and "1-day streak"; live HTML references `index-c6s41nnI.js`, which contains `daily_nudge`; `POST /e` ok.
+
 ## 2026-09-21 — Attribution + play events (evening)
 - **What deployed:** https://lingua.levelbrook.com (Pages project `linguaguessr`), bundle `index-C_xADIqg.js`.
 - **Changed:** the `tracking` read showed LinguaGuessr is the only product pulling real humans this week

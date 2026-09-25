@@ -173,6 +173,7 @@ export default function App() {
       ) : complete ? (
         <div className="narrow"><Summary game={game} stats={stats}
           onAgain={() => { window.lbtrack?.("play_again", { from: game.mode }); game.mode === "daily" ? start("map", "classic") : start(game.modeKey, game.mode); }}
+          onDaily={() => { window.lbtrack?.("daily_nudge", { from: game.modeKey }); start("daily", "daily"); }}
           onMenu={() => setMenuOpen(true)} onShare={showToast} onSupport={() => setSupportOpen(true)} /></div>
       ) : (
         <GameView manifest={manifest} game={game} setGame={setGame} stats={stats} setStats={setStats} />
@@ -261,7 +262,7 @@ function EmptyMode({ onMenu }) {
 }
 
 // ===== Summary =====
-function Summary({ game, stats, onAgain, onMenu, onShare, onSupport }) {
+function Summary({ game, stats, onAgain, onDaily, onMenu, onShare, onSupport }) {
   const total = game.scores.reduce((a, b) => a + b, 0);
   const rank = E.rankFor(total);
   const daily = game.mode === "daily";
@@ -296,7 +297,38 @@ function Summary({ game, stats, onAgain, onMenu, onShare, onSupport }) {
       <button className="linklike" style={{ display: "block", margin: "14px auto 0", color: "var(--accent2)" }} onClick={onMenu}>
         {daily ? "Choose another mode →" : "Try a different mode →"}
       </button>
+      <DailyNudge daily={daily} stats={stats} onDaily={onDaily} />
       <SupportStrip onOpen={onSupport} />
+    </div>
+  );
+}
+
+// Returning players are the one thing the tracking shows working (players come
+// back on their own, from a bookmark). Point every finished game at the daily
+// loop: today's Daily if it is still open, otherwise the countdown to the next.
+function untilNextDaily() {
+  const ms = (E.todayDayNumber() + 1) * 86400000 - Date.now();
+  const h = Math.floor(ms / 3600000), m = Math.floor((ms % 3600000) / 60000);
+  return h > 0 ? `${h}h ${m}m` : `${m}m`;
+}
+function DailyNudge({ daily, stats, onDaily }) {
+  const done = daily || E.dailyDoneToday(stats);
+  const streak = stats.streak || 0;
+  if (!done) {
+    return (
+      <button className="daily-hero nudge" onClick={onDaily}>
+        <span className="dh-cal">📅</span>
+        <span className="dh-text">
+          <span className="dh-title">Today's Daily <span className="dh-badge">#{E.dailyNumber()}</span></span>
+          <span className="dh-sub">Five clips, the same for everyone on Earth today. {streak ? `Keep your ${streak} 🔥 streak alive.` : "Start a streak."}</span>
+        </span>
+        <span className="dh-go">▶</span>
+      </button>
+    );
+  }
+  return (
+    <div className="daily-next muted">
+      Daily #{E.dailyNumber() + 1} unlocks in {untilNextDaily()}{streak ? ` · come back to make it ${streak + 1} 🔥` : " · bookmark this page and come back"}
     </div>
   );
 }
