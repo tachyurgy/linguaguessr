@@ -655,6 +655,7 @@ function Shell({ children, variant = "page", onBrand, onMenu, onHow, onAbout }) 
           {onHow && <button className="iconbtn" title="How to play" onClick={onHow}>?</button>}
           {onMenu && <button className="menubtn" onClick={onMenu}>Menu</button>}
           {!onMenu && onAbout && <button className="iconbtn" title="About" onClick={onAbout}>ⓘ</button>}
+          <a className="geolink" href={`https://geography.levelbrook.com/?ref=${BRAND.ref}`} title="More geography games: flags, capitals, borders, daily puzzles" onClick={() => window.lbtrack?.("geography_click", { where: "topnav" })}><span className="geoicon">🗺</span><span className="geotext">Geography games</span></a>
           <a className="hire" href={`https://levelbrook.com/hire/?ref=${BRAND.ref}`} target="_blank" rel="noreferrer" title="Levelbrook builds software like this — hire our team">Hire us</a>
         </div>
       </div>
@@ -662,6 +663,7 @@ function Shell({ children, variant = "page", onBrand, onMenu, onHow, onAbout }) 
       {!game && (
         <div className="foot narrow">
           <div className="by">A demo by <b>Levelbrook</b>, a senior software consulting practice · <a href="#/about" onClick={(e) => { e.preventDefault(); onAbout?.(); }}>who we are</a> · <a href="https://levelbrook.com" target="_blank" rel="noreferrer">levelbrook.com</a> · <a href="mailto:levelbrookteam@gmail.com">levelbrookteam@gmail.com</a></div>
+          <div style={{ marginTop: 4 }}>More games: <a href={`https://geography.levelbrook.com/?ref=${BRAND.ref}`} onClick={() => window.lbtrack?.("geography_click", { where: "footer" })}>Geography games</a> (flags, capitals, borders, daily map puzzles)</div>
           <div style={{ marginTop: 4 }}>Audio: Google FLEURS (CC BY 4.0) · Accent Mode: The Speech Accent Archive</div>
         </div>
       )}

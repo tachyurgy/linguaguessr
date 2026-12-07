@@ -9,6 +9,17 @@ Deploy command: `npm run build && npx wrangler pages deploy dist --project-name=
 
 ---
 
+## 2026-12-06 — Link back to the geography games
+- **What deployed:** https://hearabouts.levelbrook.com + https://lingua.levelbrook.com (Pages project `linguaguessr`), bundle `index-D7KpRLFd.js`.
+- **Changed:** top bar on every screen gets a "Geography games" button (map icon only under 600px) to
+  geography.levelbrook.com/?ref=<brand>; the page footer gets a "More games: Geography games" line. Clicks emit lbtrack
+  `geography_click` {where: topnav|footer}. Phone top bar tightened (≤430px) and the brand now shrinks before the buttons,
+  so Hire us no longer runs off the edge at 360-390px.
+- **How:** source restored from B2 (`lingaguessr.OFFLOADED.txt`), `npm run build` → rsync `dist/` minus `sentence-clips cc-clips
+  manifest.json.bak.*` to a scratch dir → `npx wrangler pages deploy <scratch> --project-name=linguaguessr --branch=main --commit-dirty=true`.
+- **Verified:** both hosts serve `index-D7KpRLFd.js`; headless check on the live host: `a.geolink` href = geography.levelbrook.com/?ref=hearabouts;
+  screenshots at 1280, 390 and 360px wide show the full top bar; manifest.json 200.
+
 ## 2026-09-24 — Daily-loop nudge on every results screen
 - **What deployed:** https://lingua.levelbrook.com (Pages project `linguaguessr`), bundle `index-c6s41nnI.js`.
 - **Changed:** the 9/24 `tracking` read showed returning players are the one thing working (14 of 110 likely-human

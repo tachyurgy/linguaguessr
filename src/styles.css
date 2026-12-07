@@ -233,6 +233,12 @@ a:hover{text-decoration:underline}
 .hire:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 4px 20px rgba(94,242,192,.42)}
 .hire:active{transform:scale(.96)}
 @media(max-width:430px){.hire{padding:8px 12px;font-size:13px}}
+.geolink{padding:9px 12px;border-radius:11px;font-weight:700;font-size:14px;white-space:nowrap;color:var(--accent);
+  border:1px solid rgba(94,242,192,.35);background:rgba(94,242,192,.06);display:inline-flex;gap:6px;align-items:center;
+  transition:transform .18s var(--spring),background .18s}
+.geolink:hover{transform:translateY(-2px);background:rgba(94,242,192,.14)}
+.geoicon{font-size:15px;line-height:1}
+@media(max-width:600px){.geotext{display:none}.geolink{padding:8px 10px}}
 .iconbtn{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:17px;
   background:var(--panel);border:1px solid var(--line);transition:transform .18s var(--spring),background .18s}
 .iconbtn:hover{transform:translateY(-2px);background:var(--panel2)}
@@ -645,3 +651,16 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 
 .daily-hero.nudge{margin-top:16px}
 .daily-next{text-align:center;font-size:13px;margin-top:14px}
+/* Phone top bar: brand + ? + Menu + map link + Hire us must fit in 360-390px. */
+@media(max-width:430px){
+  .topbar{padding-left:12px;padding-right:12px}
+  .topnav{gap:4px}
+  .brand{font-size:17px;gap:6px}
+  .menubtn{padding:8px 11px}
+  .iconbtn{width:34px;height:34px}
+  .geolink{padding:7px 8px}
+  .hire{padding:8px 10px}
+}
+.topnav{flex-shrink:0}
+.topbar .brand{min-width:0;overflow:hidden;white-space:nowrap}
+@media(max-width:380px){.brand .globe{display:none}}
