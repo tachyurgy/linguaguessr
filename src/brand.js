@@ -1,9 +1,18 @@
-// The game answers on two hosts: lingua.levelbrook.com (the original LinguaGuessr)
-// and hearabouts.levelbrook.com (the new, unique name). Brand follows the host so
-// share cards, titles and ref tags point people back at the URL they came from.
+// The game answers on two hosts: hearabouts.levelbrook.com (canonical, the name
+// it goes by now) and lingua.levelbrook.com (the original LinguaGuessr URL).
+// Since 2026-12-08 both hosts show the Hearabouts brand and every share/canonical
+// URL points at hearabouts.levelbrook.com; only the ref tag remembers the host.
 const host = typeof location !== "undefined" ? location.hostname : "";
-export const HEARABOUTS = /hearabouts/i.test(host);
-export const BRAND = HEARABOUTS
-  ? { name: "Hearabouts", a: "Hear", b: "abouts", host: "hearabouts.levelbrook.com", ref: "hearabouts" }
-  : { name: "LinguaGuessr", a: "Lingua", b: "Guessr", host: "lingua.levelbrook.com", ref: "linguaguessr" };
-if (HEARABOUTS && typeof document !== "undefined") document.title = "Hearabouts — Hear the world. Guess where.";
+export const HEARABOUTS = !/lingua\./i.test(host);
+export const BRAND = {
+  name: "Hearabouts", a: "Hear", b: "abouts", host: "hearabouts.levelbrook.com",
+  ref: HEARABOUTS ? "hearabouts" : "linguaguessr",
+};
+export const LINKS = {
+  geography: `https://geography.levelbrook.com/?ref=hearabouts`,
+  accentguessr: `https://accentguessr.levelbrook.com/?ref=hearabouts`,
+  coffee: "https://buymeacoffee.com/tachyurgy",
+  patreon: "https://www.patreon.com/cw/tachyurgy",
+};
+// Which landing page this document is (set on #root by the static HTML).
+export const PAGE = (typeof document !== "undefined" && document.getElementById("root")?.dataset.page) || "home";

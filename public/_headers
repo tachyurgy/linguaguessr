@@ -13,3 +13,9 @@
 # Game data: revalidate so manifest updates ship without a hard refresh.
 /manifest.json
   Cache-Control: public, max-age=0, must-revalidate
+
+# First-screen voice pool: small, revalidate so liveliness updates ship.
+/lively.json
+  Cache-Control: public, max-age=300, must-revalidate
+/script.json
+  Cache-Control: public, max-age=300, must-revalidate

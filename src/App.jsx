@@ -1,4 +1,4 @@
-import { BRAND } from "./brand.js";
+import { BRAND, LINKS, PAGE } from "./brand.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as E from "./engine.js";
 import { FACTS, fallbackFact } from "./facts.js";
@@ -6,8 +6,11 @@ import { burst } from "./confetti.js";
 import AudioPlayer from "./audio.jsx";
 import MapGuess from "./map.jsx";
 import About from "./about.jsx";
-import Support, { SupportStrip } from "./support.jsx";
+import Support from "./support.jsx";
 import { reportBadAudio } from "./report.js";
+import QuickQuiz, { ScriptQuiz, SupportCard, ShareButton } from "./quick.jsx";
+import { isMuted, setMuted, onMute, sfx, unlock } from "./sfx.js";
+import { bumpPlayStreak, loadPlayStreak } from "./share.js";
 
 const REGION_EMOJI = {
   "Western Europe": "🏰", "Northern Europe": "❄️", "Southern Europe": "🏛️", "Eastern Europe": "⛪",
@@ -25,12 +28,14 @@ const EXPERT = { key: "map", mode: "classic", emoji: "🎯", t: "Expert", d: "Dr
 const MODES = [
   { key: "region", mode: "classic", emoji: "🧭", t: "Explorer", d: "Pick the world region" },
   { key: "choice", mode: "classic", emoji: "🎧", t: "Casual", d: "Choose from four languages" },
-  { key: "accent", mode: "accent", emoji: "🗣️", t: "Accent", d: "Same English passage — place the accent" },
+  { key: "accent", mode: "accent", emoji: "🗣️", t: "Classic accent archive", d: "Same English passage, guess the accent" },
 ];
+const MODE_TITLE = { daily: "Daily", map: "Expert map", region: "Explorer", choice: "Casual", accent: "Classic accent archive" };
 
 // ---- URL routing: the address bar reflects the exact mode you're playing, so a
 // page is deep-linkable and the browser Back button moves between modes. Each
-// mode has a stable slug; the game's modeKey maps back to it for the reverse. ----
+// mode has a stable slug; the game's modeKey maps back to it for the reverse.
+// An empty hash on the home page is the one-tap landing (QuickQuiz). ----
 const ROUTE_BY_SLUG = {
   daily:    { key: "daily",  mode: "daily" },
   expert:   { key: "map",    mode: "classic" },
@@ -42,8 +47,10 @@ const ROUTE_BY_SLUG = {
 const SLUG_BY_KEY = { daily: "daily", map: "expert", region: "explorer", choice: "casual", accent: "accent" };
 const slugForGame = (g) => (g.mode === "daily" ? "daily" : SLUG_BY_KEY[g.modeKey] || "expert");
 const parseHash = () => (location.hash || "").replace(/^#\/?/, "").split(/[/?]/)[0].toLowerCase();
+const routeOf = (slug) => (slug === "about" ? "about" : ROUTE_BY_SLUG[slug] ? "play" : PAGE === "home" ? "home" : "landing");
 
-function newGame(manifest, key, mode) {
+function newGame(manifest, key, mode, stats) {
+  E.setLivelyBias((stats?.played || 0) < E.LIVELY_GAMES);
   // Daily Challenge: a fixed, everyone-hears-the-same five-clip map game.
   if (mode === "daily") {
     return { mode: "daily", guessMode: "map", modeKey: "daily", rounds: E.buildDaily(manifest), idx: 0, scores: [], ...freshRound() };
@@ -53,10 +60,23 @@ function newGame(manifest, key, mode) {
   return { mode, guessMode, modeKey: key, rounds, idx: 0, scores: [], ...freshRound() };
 }
 
+// Landing pages (static HTML under /<slug>/ with data-page on #root) each mount
+// one quick game. The H1 comes from the static HTML so the crawlable copy and the
+// rendered page always agree.
+const staticH1 = (() => { try { return document.querySelector("#root h1")?.textContent?.trim() || ""; } catch { return ""; } })();
+const LANDINGS = {
+  "guess-the-language": { kind: "gtl", title: "Guess the Language", rounds: 10, sub: "10 real voices from 38 languages. One tap each. How many can you name?" },
+  "language-guessing-game": { kind: "lgg", title: "Language Guessing Game", lives: 3, near: 2, sub: "Endless voices, three lives. Every voice you name keeps you alive." },
+  "polyglot-test": { kind: "polyglot", title: "Polyglot Test", rounds: 20, near: 2, sub: "20 voices, 20 different languages. Find out how many you really recognise." },
+  "linguaguessr": { kind: "linguaguessr", title: "Guess the Language", rounds: 5, sub: "Same game, new name. Tap and you're playing in one second." },
+  "geoguessr-for-languages": { kind: "geo", title: "GeoGuessr for Languages", rounds: 5, guess: "map", sub: "Hear a voice, then drop a pin where on Earth it's spoken. 5 rounds." },
+};
+
 export default function App() {
   const [manifest, setManifest] = useState(null);
   const [err, setErr] = useState(null);
-  const [route, setRoute] = useState(() => (parseHash() === "about" ? "about" : "play"));
+  const [slug, setSlug] = useState(parseHash);
+  const route = routeOf(slug);
   const [menuOpen, setMenuOpen] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -67,67 +87,63 @@ export default function App() {
   // finishing the current one, so "Play again" starts instantly with no load
   // wait. Holds { key, mode, game }; consumed by start() on a matching mode.
   const nextGameRef = useRef(null);
+  const loading = useRef(null);
 
-  // Load the world and drop the player straight into a game — no intro screen.
-  // Then warm the cache with EVERY clip in the background (this game's rounds
-  // first) so rounds never stall on a network fetch. Fire-and-forget; it never
-  // blocks the UI and quietly records any broken clips for graceful fallback.
+  // The 2 MB clip library is only needed for the full modes. The one-tap landing
+  // runs off the small lively.json, so load the library when a mode is opened
+  // (or quietly a few seconds after landing, so the Menu is instant later).
+  const ensureManifest = () => {
+    if (manifest) return Promise.resolve(manifest);
+    loading.current ||= E.loadManifest().then((m) => { setManifest(m); return m; }).catch((e) => { loading.current = null; setErr(e.message); throw e; });
+    return loading.current;
+  };
   useEffect(() => {
-    E.loadManifest()
-      .then((m) => {
-        setManifest(m);
-        // Honor a deep link: land directly in whatever mode the URL names
-        // (#/expert, #/daily, #/accent, …). Anything unknown drops into Expert,
-        // and we normalize the address bar so the URL always reflects the mode.
-        const slug = parseHash();
-        if (slug === "about") setRoute("about");
-        const r = ROUTE_BY_SLUG[slug] || ROUTE_BY_SLUG.expert;
-        const g = newGame(m, r.key, r.mode);
-        setGame(g);
-        if (slug !== "about" && !ROUTE_BY_SLUG[slug]) location.replace("#/" + slugForGame(g));
-        E.prefetchAll(m, { priority: g.rounds.map((c) => c.url) }).catch(() => {});
-      })
-      .catch((e) => setErr(e.message));
-  }, []);
-  // Drive routing off the address bar: deep links, the Back/Forward buttons, and
-  // our own start() calls all funnel through here. Switching modes via the URL
-  // builds the matching game (and tearing down the old GameView stops its audio).
-  useEffect(() => {
-    const onHash = () => {
-      const slug = parseHash();
-      if (slug === "about") { setRoute("about"); return; }
-      setRoute("play");
-      const r = ROUTE_BY_SLUG[slug];
-      if (!r || !manifest) return;
-      setGame((cur) => {
-        if (cur && slugForGame(cur) === slug) return cur; // already here — no rebuild
-        const pre = nextGameRef.current;
-        const g = pre && pre.key === r.key && pre.mode === r.mode ? pre.game : newGame(manifest, r.key, r.mode);
-        nextGameRef.current = null;
-        E.prefetchAll(manifest, { priority: g.rounds.map((c) => c.url) }).catch(() => {});
-        return g;
-      });
-    };
+    const onHash = () => setSlug(parseHash());
     addEventListener("hashchange", onHash);
     return () => removeEventListener("hashchange", onHash);
-  }, [manifest]);
+  }, []);
+  useEffect(() => {
+    if (route === "play" || route === "about") { ensureManifest().catch(() => {}); return; }
+    const t = setTimeout(() => ensureManifest().catch(() => {}), 6000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route]);
+  // Build (or reuse) the game the URL names, whenever the URL or library changes.
+  useEffect(() => {
+    if (!manifest || route !== "play") return;
+    const r = ROUTE_BY_SLUG[slug];
+    setGame((cur) => {
+      if (cur && slugForGame(cur) === slug && cur.idx < E.ROUNDS) return cur;
+      const pre = nextGameRef.current;
+      const g = pre && pre.key === r.key && pre.mode === r.mode ? pre.game : newGame(manifest, r.key, r.mode, stats);
+      nextGameRef.current = null;
+      E.prefetchAll(manifest, { priority: g.rounds.map((c) => c.url) }).catch(() => {});
+      return g;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [manifest, slug, route]);
+  // Static SEO copy below the app is for landing/home screens, not mid-game.
+  useEffect(() => { document.body.classList.toggle("in-game", route === "play"); }, [route]);
 
-  const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(null), 1700); };
+  const showToast = (msg) => { setToast(msg); setTimeout(() => setToast(null), 2200); };
   const goAbout = () => { location.hash = "#/about"; setMenuOpen(false); };
-  const goPlay = () => { if (game) location.hash = "#/" + slugForGame(game); setRoute("play"); };
+  const goHome = () => { setMenuOpen(false); if (PAGE !== "home") { location.href = "/"; return; } history.pushState(null, "", location.pathname + location.search); setSlug(""); scrollTo({ top: 0 }); };
   const start = (key, mode) => {
+    const s = SLUG_BY_KEY[key] || "expert";
+    setMenuOpen(false);
+    if (PAGE !== "home") { location.href = "/#/" + s; return; }
+    window.lbtrack?.("mode_start", { slug: s });
     // Reuse the speculative game we built during the last round if it matches the
     // requested mode — its clips are already warmed, so play begins instantly.
-    const pre = nextGameRef.current;
-    const g = pre && pre.key === key && pre.mode === mode ? pre.game : newGame(manifest, key, mode);
-    nextGameRef.current = null;
-    setGame(g); setMenuOpen(false); setRoute("play");
-    // Reflect the mode in the URL (deep-linkable + Back-button friendly). The
-    // hashchange handler sees the game already matches, so it won't rebuild.
-    const slug = SLUG_BY_KEY[key] || "expert";
-    if (parseHash() !== slug) location.hash = "#/" + slug;
-    // Warm this game's clips immediately (covers Accent Mode's cross-origin audio).
-    E.prefetchAll(manifest, { priority: g.rounds.map((c) => c.url) }).catch(() => {});
+    if (manifest) {
+      const pre = nextGameRef.current;
+      const g = pre && pre.key === key && pre.mode === mode ? pre.game : newGame(manifest, key, mode, stats);
+      nextGameRef.current = null;
+      setGame(g);
+      E.prefetchAll(manifest, { priority: g.rounds.map((c) => c.url) }).catch(() => {});
+    } else setGame(null);
+    if (parseHash() !== s) location.hash = "#/" + s;
+    setSlug(s);
   };
 
   // Build and cache-warm the next same-mode game ahead of time. Idempotent for a
@@ -138,7 +154,7 @@ export default function App() {
     if (!manifest) return;
     const pre = nextGameRef.current;
     if (pre && pre.key === key && pre.mode === mode) return;
-    const g = newGame(manifest, key, mode);
+    const g = newGame(manifest, key, mode, stats);
     nextGameRef.current = { key, mode, game: g };
     E.prefetchAll(manifest, { priority: g.rounds.map((c) => c.url) }).catch(() => {});
   };
@@ -150,41 +166,118 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game?.idx, game?.modeKey, game?.mode]);
 
-  if (err) return <Shell variant="page"><div className="center"><p>😕 {err}</p></div></Shell>;
-  if (!manifest || !game) {
-    return <Shell variant="game"><div className="center"><div className="brand pop"><span className="globe">🌍</span></div><p className="muted">Tuning in to the world…</p></div></Shell>;
+  const modals = (
+    <>
+      {menuOpen && <Menu manifest={manifest} current={route === "play" ? game : null} stats={stats} onPick={start} onAbout={goAbout} onHow={() => { setHowOpen(true); setMenuOpen(false); }} onSupport={() => { setSupportOpen(true); setMenuOpen(false); }} onClose={() => setMenuOpen(false)} />}
+      {howOpen && <HowTo onClose={() => setHowOpen(false)} />}
+      {supportOpen && <Support onClose={() => setSupportOpen(false)} />}
+      {toast && <div className="toast">{toast}</div>}
+    </>
+  );
+  const shellProps = { onBrand: goHome, onMenu: () => { ensureManifest().catch(() => {}); setMenuOpen(true); }, onHow: () => setHowOpen(true) };
+
+  // ---- the one-tap landing (home + every SEO landing page) ----
+  if (route === "home" || route === "landing") {
+    const cfg = LANDINGS[PAGE];
+    return (
+      <Shell variant="page" foot={false} {...shellProps}>
+        <div className="narrow landing">
+          {PAGE === "guess-the-script" ? (
+            <ScriptQuiz rounds={10} h1={staticH1 || "Guess the Script"} sub="Ten real sentences, transcribed from people talking. Which language is each one written in?" onToast={showToast} />
+          ) : (
+            <QuickQuiz
+              kind={cfg?.kind || "home"} title={cfg?.title || "Guess the Language"} rounds={cfg?.rounds || 5} lives={cfg?.lives || null}
+              near={cfg?.near || 1} guess={cfg?.guess || "choice"} path={PAGE === "home" ? "/" : `/${PAGE}/`}
+              h1={staticH1 || "Whose voice is this?"} sub={cfg?.sub || "Real people, 38 languages. Hear a few seconds, name the language."}
+              onToast={showToast}
+              banner={PAGE === "linguaguessr" ? <div className="renamed">🎉 <b>LinguaGuessr is now Hearabouts.</b> Same game, same voices, a name you can say out loud.</div> : null}
+            />
+          )}
+          {PAGE === "home" && <HomeBelow stats={stats} onPick={start} onSupport={() => setSupportOpen(true)} />}
+        </div>
+        {modals}
+      </Shell>
+    );
   }
 
-  const complete = game.idx >= Math.min(E.ROUNDS, game.rounds.length);
-  const empty = game.rounds.length === 0;
+  if (err) return <Shell variant="page" {...shellProps}><div className="center"><p>😕 {err}</p></div></Shell>;
+  if (!manifest || (route === "play" && !game)) {
+    return <Shell variant="game" {...shellProps}><div className="center"><div className="brand pop"><span className="globe">🌍</span></div><p className="muted">Tuning in to the world…</p></div></Shell>;
+  }
+
+  const complete = game && game.idx >= Math.min(E.ROUNDS, game.rounds.length);
+  const empty = game && game.rounds.length === 0;
   const inGame = route !== "about" && !complete && !empty;
 
   return (
-    <Shell
-      variant={inGame ? "game" : "page"}
-      onBrand={() => { goPlay(); if (!inGame) setMenuOpen(true); }}
-      onMenu={() => setMenuOpen(true)}
-      onHow={() => setHowOpen(true)}
-      onAbout={goAbout}
-    >
+    <Shell variant={inGame ? "game" : "page"} {...shellProps}>
       {route === "about" ? (
-        <div className="narrow"><About onHome={goPlay} /></div>
+        <div className="narrow"><About onHome={goHome} /></div>
       ) : empty ? (
         <div className="narrow center"><EmptyMode onMenu={() => setMenuOpen(true)} /></div>
       ) : complete ? (
         <div className="narrow"><Summary game={game} stats={stats}
           onAgain={() => { window.lbtrack?.("play_again", { from: game.mode }); game.mode === "daily" ? start("map", "classic") : start(game.modeKey, game.mode); }}
           onDaily={() => { window.lbtrack?.("daily_nudge", { from: game.modeKey }); start("daily", "daily"); }}
-          onMenu={() => setMenuOpen(true)} onShare={showToast} onSupport={() => setSupportOpen(true)} /></div>
+          onMenu={() => setMenuOpen(true)} onShare={showToast} /></div>
       ) : (
         <GameView manifest={manifest} game={game} setGame={setGame} stats={stats} setStats={setStats} />
       )}
-
-      {menuOpen && <Menu manifest={manifest} current={game} stats={stats} onPick={start} onAbout={goAbout} onHow={() => { setHowOpen(true); setMenuOpen(false); }} onSupport={() => { setSupportOpen(true); setMenuOpen(false); }} onClose={() => setMenuOpen(false)} />}
-      {howOpen && <HowTo onClose={() => setHowOpen(false)} />}
-      {supportOpen && <Support onClose={() => setSupportOpen(false)} />}
-      {toast && <div className="toast">{toast}</div>}
+      {modals}
     </Shell>
+  );
+}
+
+// Below the one-tap hero on the home page: every way to play, the sister
+// games, and the support ask. The crawlable copy lives in index.html below this.
+function HomeBelow({ stats, onPick, onSupport }) {
+  const dailyDone = E.dailyDoneToday(stats);
+  const streak = stats.streak || 0;
+  return (
+    <div className="home-below">
+      <h2 className="display home-h2">More ways to play</h2>
+      <button className={"daily-hero" + (dailyDone ? " done" : "")} onClick={() => onPick("daily", "daily")}>
+        <span className="dh-cal">📅</span>
+        <span className="dh-text">
+          <span className="dh-title">Daily Challenge <span className="dh-badge">#{E.dailyNumber()}</span></span>
+          <span className="dh-sub">{dailyDone ? `✓ Played today${streak ? ` · ${streak} 🔥 streak` : ""}` : "Five voices, the same for everyone on Earth today. Pin each one on the map."}</span>
+        </span>
+        <span className="dh-go">{dailyDone ? "↻" : "▶"}</span>
+      </button>
+      <button className="daily-hero expert-hero" onClick={() => onPick(EXPERT.key, EXPERT.mode)}>
+        <span className="dh-cal">🎯</span>
+        <span className="dh-text">
+          <span className="dh-title">Expert Mode <span className="dh-badge pro">PRO</span></span>
+          <span className="dh-sub">Go by ear and drop a pin anywhere on the world map.</span>
+        </span>
+        <span className="dh-go">▶</span>
+      </button>
+      <div className="home-grid">
+        <a className="hg" href="/guess-the-language/"><span>🔊</span><b>Guess the Language</b><small>10-voice quiz</small></a>
+        <a className="hg" href="/polyglot-test/"><span>🧠</span><b>Polyglot Test</b><small>20 languages, one score</small></a>
+        <a className="hg" href="/language-guessing-game/"><span>♥</span><b>Three Lives</b><small>endless, 3 misses</small></a>
+        <a className="hg" href="/guess-the-script/"><span>✍️</span><b>Guess the Script</b><small>read instead of listen</small></a>
+        <a className="hg" href="/geoguessr-for-languages/"><span>📍</span><b>GeoGuessr for languages</b><small>hear it, pin it</small></a>
+        {MODES.map((m) => (
+          <button key={m.key} className="hg" onClick={() => onPick(m.key, m.mode)}><span>{m.emoji}</span><b>{m.t}</b><small>{m.d}</small></button>
+        ))}
+      </div>
+      <AccentBanner where="home" />
+      <a className="sister" href={LINKS.geography} onClick={() => window.lbtrack?.("geography_click", { where: "home" })}>
+        <span className="sister-ico">🗺</span><span><b>Geography games</b><small>Flags, capitals, borders and daily map puzzles. Same makers.</small></span><span className="sister-go">→</span>
+      </a>
+      <SupportCard placement="home" />
+    </div>
+  );
+}
+
+export function AccentBanner({ where }) {
+  return (
+    <a className="accent-banner" href={LINKS.accentguessr} onClick={() => window.lbtrack?.("accentguessr_click", { where })}>
+      <span className="ab-new">NEW</span>
+      <span className="ab-text"><b>AccentGuessr: real people, real accents</b><small>Glasgow or Galway? Texas or Toronto? Our sister game.</small></span>
+      <span className="ab-go">Play →</span>
+    </a>
   );
 }
 
@@ -200,7 +293,7 @@ function Menu({ manifest, current, stats, onPick, onAbout, onHow, onSupport, onC
           <button className="iconbtn x" onClick={onClose}>✕</button>
         </div>
 
-        <button className={"daily-hero" + (dailyDone ? " done" : "") + (current.mode === "daily" ? " on" : "")} onClick={() => onPick("daily", "daily")}>
+        <button className={"daily-hero" + (dailyDone ? " done" : "") + (current?.mode === "daily" ? " on" : "")} onClick={() => onPick("daily", "daily")}>
           <span className="dh-cal">📅</span>
           <span className="dh-text">
             <span className="dh-title">Daily Challenge <span className="dh-badge">#{E.dailyNumber()}</span></span>
@@ -213,7 +306,7 @@ function Menu({ manifest, current, stats, onPick, onAbout, onHow, onSupport, onC
           <span className="dh-go">{dailyDone ? "↻" : "▶"}</span>
         </button>
 
-        <button className={"daily-hero expert-hero" + (current.modeKey === "map" && current.mode === "classic" ? " on" : "")} onClick={() => onPick(EXPERT.key, EXPERT.mode)}>
+        <button className={"daily-hero expert-hero" + (current?.modeKey === "map" && current?.mode === "classic" ? " on" : "")} onClick={() => onPick(EXPERT.key, EXPERT.mode)}>
           <span className="dh-cal">🎯</span>
           <span className="dh-text">
             <span className="dh-title">Expert Mode <span className="dh-badge pro">PRO</span></span>
@@ -226,12 +319,19 @@ function Menu({ manifest, current, stats, onPick, onAbout, onHow, onSupport, onC
 
         <div className="menu-modes">
           {MODES.map((m) => (
-            <button key={m.key} className={"menu-mode" + (current.modeKey === m.key ? " on" : "")} onClick={() => onPick(m.key, m.mode)}>
+            <button key={m.key} className={"menu-mode" + (current?.modeKey === m.key ? " on" : "")} onClick={() => onPick(m.key, m.mode)}>
               <span className="mm-emoji">{m.emoji}</span>
               <span className="mm-text"><span className="mm-t">{m.t}</span><span className="mm-d">{m.d}</span></span>
             </button>
           ))}
         </div>
+        <div className="menu-modes menu-quick">
+          <a className="menu-mode" href="/guess-the-language/"><span className="mm-emoji">🔊</span><span className="mm-text"><span className="mm-t">Guess the Language</span><span className="mm-d">10 voices, one tap each</span></span></a>
+          <a className="menu-mode" href="/polyglot-test/"><span className="mm-emoji">🧠</span><span className="mm-text"><span className="mm-t">Polyglot Test</span><span className="mm-d">20 languages, one score</span></span></a>
+          <a className="menu-mode" href="/guess-the-script/"><span className="mm-emoji">✍️</span><span className="mm-text"><span className="mm-t">Guess the Script</span><span className="mm-d">read instead of listen</span></span></a>
+          <a className="menu-mode" href="/language-guessing-game/"><span className="mm-emoji">♥</span><span className="mm-text"><span className="mm-t">Three Lives</span><span className="mm-d">endless until 3 misses</span></span></a>
+        </div>
+        <AccentBanner where="menu" />
         <div className="menu-foot">
           <button className="linklike" onClick={onHow}>How to play</button>
           <span className="dotsep">·</span>
@@ -242,7 +342,7 @@ function Menu({ manifest, current, stats, onPick, onAbout, onHow, onSupport, onC
           <a className="linklike" href="mailto:levelbrookteam@gmail.com">levelbrookteam@gmail.com</a>
         </div>
         <p className="faint" style={{ textAlign: "center", fontSize: 12.5, margin: "10px 0 0" }}>
-          {manifest.languages.length} languages · {(manifest.count + (manifest.accents?.length || 0)).toLocaleString()} clips
+          {manifest ? `${manifest.languages.length} languages · ${(manifest.count + (manifest.accents?.length || 0)).toLocaleString()} clips` : "38 languages · 2,700+ clips"}
         </p>
       </div>
     </div>
@@ -263,26 +363,28 @@ function EmptyMode({ onMenu }) {
 }
 
 // ===== Summary =====
-function Summary({ game, stats, onAgain, onDaily, onMenu, onShare, onSupport }) {
+// Finish screen: score, then the support card, then sharing as the big climax.
+function Summary({ game, stats, onAgain, onDaily, onMenu, onShare }) {
   const total = game.scores.reduce((a, b) => a + b, 0);
   const rank = E.rankFor(total);
   const daily = game.mode === "daily";
-  const streak = stats.streak || 0;
+  const streak = daily ? stats.streak || 0 : loadPlayStreak().streak || 0;
   const fired = useRef(false);
   useEffect(() => {
-    if (!fired.current && total >= 18000) { fired.current = true; setTimeout(() => burst({ count: 180, power: 1.15 }), 150); }
+    if (!fired.current) {
+      fired.current = true;
+      if (total >= 18000) { setTimeout(() => { sfx.fanfare(); burst({ count: 180, power: 1.15 }); }, 150); }
+      else setTimeout(() => sfx.swoosh(), 100);
+    }
   }, []);
-  const share = E.shareText({ scores: game.scores, total, daily, streak });
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(share); window.lbtrack?.("share_copy", { daily, total }); onShare(daily ? "Daily card copied — go flex 🌍" : "Score copied — go flex 🌍"); }
-    catch { onShare("Press and hold to copy"); }
-  };
+  const share = E.shareText({ scores: game.scores, total, daily, streak, title: MODE_TITLE[game.modeKey] || "Free play", path: "/" });
   return (
     <div className="summary card fadein">
-      <div className="round-label">{daily ? `Daily #${E.dailyNumber()} complete` : "Game complete"}</div>
+      <div className="round-label">{daily ? `Daily #${E.dailyNumber()} complete` : `${MODE_TITLE[game.modeKey] || "Game"} complete`}</div>
       <div className="bigscore">{total.toLocaleString()}</div>
       <div className="muted">out of {E.MAX_GAME.toLocaleString()}</div>
       <div className="ranklabel">{rank.icon} {rank.name}</div>
+      <div className="qq-grid">{game.scores.map((p, k) => <span key={k}>{E.roundSquare(p)}</span>)}</div>
       {daily && (
         <div className="statgrid">
           <div className="stat"><div className="n">{streak} 🔥</div><div className="l">Day streak</div></div>
@@ -290,16 +392,17 @@ function Summary({ game, stats, onAgain, onDaily, onMenu, onShare, onSupport }) 
           <div className="stat"><div className="n">{(stats.dailyBest || 0).toLocaleString()}</div><div className="l">Daily best</div></div>
         </div>
       )}
-      <div className="sharecard">{share}</div>
+      <SupportCard placement={daily ? "finish_daily" : "finish_" + game.modeKey} />
+      <ShareButton text={share} game={daily ? "daily" : game.modeKey} onToast={onShare} label={daily ? `Share Daily #${E.dailyNumber()}` : "Share your score"} />
+      <pre className="sharecard small">{share}</pre>
       <div className="row">
-        <button className="btn" onClick={copy}>📋 {daily ? "Copy daily card" : "Copy score"}</button>
         <button className="btn ghost" onClick={onAgain}>{daily ? "Play free mode →" : "↻ Play again"}</button>
       </div>
       <button className="linklike" style={{ display: "block", margin: "14px auto 0", color: "var(--accent2)" }} onClick={onMenu}>
         {daily ? "Choose another mode →" : "Try a different mode →"}
       </button>
+      {game.mode === "accent" && <AccentBanner where="accent_summary" />}
       <DailyNudge daily={daily} stats={stats} onDaily={onDaily} />
-      <SupportStrip onOpen={onSupport} />
     </div>
   );
 }
@@ -388,6 +491,8 @@ function GameView({ manifest, game, setGame, stats, setStats }) {
     const bonus = E.speedBonus(elapsed, acc / E.MAX_ROUND);
     const pts = acc + bonus;
     if (pts >= 4000) burst({ count: pts >= 5200 ? 160 : 110, power: 1 });
+    if (pts >= 2400) sfx.correct(); else sfx.wrong();
+    setTimeout(() => sfx.swoosh(), 120);
     setGame((g) => ({
       ...g, revealed: true, lastPts: pts, lastBonus: bonus, plays,
       picked: game.guessMode === "choice" ? payload : g.picked,
@@ -404,6 +509,7 @@ function GameView({ manifest, game, setGame, stats, setStats }) {
         const total = scores.reduce((a, b) => a + b, 0);
         setStats(E.saveGame(stats, { total, daily: g.mode === "daily" }));
         window.lbtrack?.("game_complete", { mode: g.mode, modeKey: g.modeKey, total });
+        bumpPlayStreak();
       }
       return { ...g, scores, idx, ...freshRound() };
     });
@@ -645,26 +751,35 @@ function DialectBonus({ manifest, clip, game, setGame }) {
 }
 
 // ===== chrome =====
-function Shell({ children, variant = "page", onBrand, onMenu, onHow, onAbout }) {
+function MuteToggle() {
+  const [m, setM] = useState(isMuted());
+  useEffect(() => onMute(setM), []);
+  return (
+    <button className="iconbtn mute" title={m ? "Sound effects off" : "Sound effects on"} aria-label="Toggle sound effects"
+      onClick={() => { unlock(); setMuted(!m); if (m) setTimeout(() => sfx.tap(), 30); }}>{m ? "🔇" : "🔊"}</button>
+  );
+}
+function Shell({ children, variant = "page", foot = true, onBrand, onMenu, onHow }) {
   const game = variant === "game";
   return (
     <div className={"app" + (game ? " app-game" : "")}>
       <div className="topbar">
-        <div className="brand display" onClick={onBrand}><span className="globe">🌍</span> {BRAND.a}<b>{BRAND.b}</b></div>
+        <a className="brand display" href="/" onClick={(e) => { if (onBrand) { e.preventDefault(); onBrand(); } }}><span className="globe">🌍</span><span>{BRAND.a}<b>{BRAND.b}</b></span></a>
         <div className="topnav">
-          {onHow && <button className="iconbtn" title="How to play" onClick={onHow}>?</button>}
+          <MuteToggle />
+          {onHow && <button className="iconbtn howbtn" title="How to play" onClick={onHow}>?</button>}
           {onMenu && <button className="menubtn" onClick={onMenu}>Menu</button>}
-          {!onMenu && onAbout && <button className="iconbtn" title="About" onClick={onAbout}>ⓘ</button>}
-          <a className="geolink" href={`https://geography.levelbrook.com/?ref=${BRAND.ref}`} title="More geography games: flags, capitals, borders, daily puzzles" onClick={() => window.lbtrack?.("geography_click", { where: "topnav" })}><span className="geoicon">🗺</span><span className="geotext">Geography games</span></a>
+          <a className="geolink" href={LINKS.geography} title="More geography games: flags, capitals, borders, daily puzzles" onClick={() => window.lbtrack?.("geography_click", { where: "topnav" })}><span className="geoicon">🗺</span><span className="geotext">Geography</span></a>
+          <a className="suppill" href={LINKS.coffee} target="_blank" rel="noreferrer" title="Free, no ads, no account. Kept alive by players." onClick={() => window.lbtrack?.("support_click", { placement: "topbar", page: PAGE })}>♥ Support</a>
           <a className="hire" href={`https://levelbrook.com/hire/?ref=${BRAND.ref}`} target="_blank" rel="noreferrer" title="Levelbrook builds software like this — hire our team">Hire us</a>
         </div>
       </div>
       {children}
-      {!game && (
+      {!game && foot && (
         <div className="foot narrow">
-          <div className="by">A demo by <b>Levelbrook</b>, a senior software consulting practice · <a href="#/about" onClick={(e) => { e.preventDefault(); onAbout?.(); }}>who we are</a> · <a href="https://levelbrook.com" target="_blank" rel="noreferrer">levelbrook.com</a> · <a href="mailto:levelbrookteam@gmail.com">levelbrookteam@gmail.com</a></div>
-          <div style={{ marginTop: 4 }}>More games: <a href={`https://geography.levelbrook.com/?ref=${BRAND.ref}`} onClick={() => window.lbtrack?.("geography_click", { where: "footer" })}>Geography games</a> (flags, capitals, borders, daily map puzzles)</div>
-          <div style={{ marginTop: 4 }}>Audio: Google FLEURS (CC BY 4.0) · Accent Mode: The Speech Accent Archive</div>
+          <div className="by">Free, no ads, no account · <a href={LINKS.coffee} target="_blank" rel="noreferrer" onClick={() => window.lbtrack?.("support_click", { placement: "footer", page: PAGE })}>☕ support it</a> · made by <b>Levelbrook</b> · <a href="#/about">who we are</a></div>
+          <div style={{ marginTop: 4 }}>More games: <a href={LINKS.geography} onClick={() => window.lbtrack?.("geography_click", { where: "footer" })}>Geography games</a> · <a href={LINKS.accentguessr} onClick={() => window.lbtrack?.("accentguessr_click", { where: "footer" })}>AccentGuessr</a></div>
+          <div style={{ marginTop: 4 }}>Voices: short YouTube excerpts, Whisper-verified · Classic accent archive: The Speech Accent Archive (GMU)</div>
         </div>
       )}
     </div>

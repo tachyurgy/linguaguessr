@@ -297,9 +297,20 @@ function pickRoundsFrom(langList, byLang, n, rand) {
 
 // Pick a clip from a language pool: prefer unseen AND not-broken, then unseen,
 // then not-broken, then anything.
+// Lively bias: a new player's first games draw from the liveliest clips
+// (score from scripts/score_lively.py) so the first thing they hear is people
+// talking, laughing or shouting at a goal, not a bulletin. App turns it on while
+// the player has finished fewer than LIVELY_GAMES games.
+export const LIVELY_GAMES = 3;
+let livelyBias = false;
+export function setLivelyBias(on) { livelyBias = !!on; }
 function pickFromPool(pool, rand) {
   const ok = (c) => !brokenClips.has(c.url);
-  const freshOk = pool.filter((c) => ok(c) && !isSeen(c.id));
+  let freshOk = pool.filter((c) => ok(c) && !isSeen(c.id));
+  if (livelyBias) {
+    const lively = freshOk.filter((c) => (c.lively || 0) >= 60);
+    if (lively.length) freshOk = lively;
+  }
   const fresh = pool.filter((c) => !isSeen(c.id));
   const good = pool.filter(ok);
   const arr = freshOk.length ? freshOk : fresh.length ? fresh : good.length ? good : pool;
@@ -339,8 +350,15 @@ export function buildDaily(manifest) {
     usedRegions.add(best.region);
     pool = pool.filter((l) => l !== best);
   }
+  // From Daily #197 (2026-12-10 UTC) on, the daily draws from each language's
+  // livelier half. Earlier days keep the original pick so past cards stay valid.
+  const livelyFrom = Math.floor(Date.UTC(2026, 11, 10) / 86400000);
   return chosen.map((l) => {
-    const p = manifest.byLang[l.code];
+    let p = manifest.byLang[l.code];
+    if (todayDayNumber() >= livelyFrom) {
+      const lv = p.filter((c) => (c.lively || 0) >= 50);
+      if (lv.length >= 3) p = lv;
+    }
     return p[Math.floor(rand() * p.length)];
   });
 }
@@ -453,17 +471,17 @@ export function roundSquare(points) {
   if (points >= 700) return "🟧";
   return "🟥";
 }
-export function shareText({ scores, total, daily, streak }) {
+export function shareText({ scores, total, daily, streak, title = "Free play", path = "/" }) {
   const squares = scores.map(roundSquare).join("");
-  const head = daily ? `🌍 ${BRAND.name} Daily #${dailyNumber()}` : `🌍 ${BRAND.name}`;
+  const head = daily ? `🔊 ${BRAND.name} Daily #${dailyNumber()}` : `🔊 ${BRAND.name} #${dailyNumber()} · ${title}`;
   const r = rankFor(total);
   const lines = [
     head,
     `🔊 ${total.toLocaleString()} / ${MAX_GAME.toLocaleString()} · ${r.name} ${r.icon}`,
     squares,
   ];
-  if (daily && streak > 0) lines.push(`🔥 ${streak}-day streak`);
-  lines.push(`${BRAND.host}/?ref=share`);
+  if (streak > 1) lines.push(`🔥 ${streak}-day streak`);
+  lines.push(`https://${BRAND.host}${path}?ref=share`);
   return lines.join("\n");
 }
 
