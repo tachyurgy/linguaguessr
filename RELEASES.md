@@ -9,6 +9,33 @@ Deploy command: `npm run build && npx wrangler pages deploy dist --project-name=
 
 ---
 
+## 2026-12-08 — One tap to a voice: lively clips, share climax, support, SEO pages
+- **What deployed:** https://hearabouts.levelbrook.com + https://lingua.levelbrook.com (Pages project `linguaguessr`), bundle `main-tjVu-VBp.js`
+  (Vite is multi-page now, so the entry is `main-*.js`, not `index-*.js`).
+- **Changed:** search brought the most landings of any game but 84% bounced in under 10 s.
+  - Home is one huge "▶ Tap to hear a mystery voice" button: one tap plays a lively clip and shows 4 languages; reveal = flag,
+    country, speakers, transcript + translation, WebAudio SFX + confetti; "Next voice" swaps in a preloaded clip; 5 voices then a
+    finish card. Menus moved below the fold. The 2 MB manifest now loads only for full modes (or 6 s after landing).
+  - `scripts/score_lively.py` scores every clip (topic/interest tags + text features) into manifest `lively`; `public/lively.json`
+    = 150 liveliest clips across all 38 languages (first screen); `public/script.json` = 304 script-checked transcripts. New players'
+    first 3 games and Dailies from #197 prefer lively clips. Hand overrides in `scripts/lively_overrides.json`.
+  - Finish screens (quick games and full modes): support card (Buy Me a Coffee + Patreon) then a big Share button: Wordle-style text
+    with day number, emoji grid, streak and URL; native share sheet on phones, clipboard elsewhere.
+  - Top bar: mute toggle (SFX only, remembered), Geography link, ♥ Support pill → buymeacoffee.com/tachyurgy. Hire us hidden under 600px.
+  - Static landing pages (`scripts/build_pages.py`): /guess-the-language/ (10 voices), /language-guessing-game/ (endless, 3 lives),
+    /polyglot-test/ (20 languages, "you recognise X"), /guess-the-script/ (text quiz), /geoguessr-for-languages/ (map pin, 5 voices),
+    /linguaguessr/ (rename splash). Each: title, H1, ~200 words, visible FAQ + FAQPage JSON-LD, canonical on hearabouts.
+    Sitemap/robots name hearabouts for both hosts; middleware no longer renames "LinguaGuessr"; brand is Hearabouts on both hosts.
+  - Accent mode relabelled "Classic accent archive"; "New: AccentGuessr" banner in menu, home and accent summary.
+  - Events: first_play, first_answer, quick_done, share{game,method}, support_click{placement}, mode_cta, accentguessr_click.
+- **How:** `python3 scripts/score_lively.py && python3 scripts/build_pages.py && npm run build` → rsync `dist/` minus
+  `sentence-clips cc-clips manifest.json.bak.*` to a scratch dir → `npx wrangler pages deploy <dir> --project-name=linguaguessr
+  --branch=main --commit-dirty=true` with `LEVELBROOK_CF_DEPLOY_TOKEN`. IndexNow: 7 URLs on hearabouts → 202.
+- **Verified:** both hosts serve `main-tjVu-VBp.js`; all 7 URLs 200 on both hosts with the right `<title>` and hearabouts canonical;
+  headless Chromium at 390×844 on both live hosts: tap button fully above the fold, one tap → audio `playing` + 4 choices, 5 answers →
+  finish with support card + share; lbtrack received first_play, first_answer, quick_done, share; Casual full game → Summary with
+  support card + share; no page errors.
+
 ## 2026-12-06 — Link back to the geography games
 - **What deployed:** https://hearabouts.levelbrook.com + https://lingua.levelbrook.com (Pages project `linguaguessr`), bundle `index-D7KpRLFd.js`.
 - **Changed:** top bar on every screen gets a "Geography games" button (map icon only under 600px) to

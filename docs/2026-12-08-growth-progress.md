@@ -12,3 +12,5 @@ Plan source: /private/tmp/claude-501/s/608500327336/scratchpad/strategist-plan.m
   AccentGuessr banner) AND step 5 pages (`scripts/build_pages.py` writes index.html + 6 landing dirs, sitemap, robots;
   vite multi-page via scripts/pages.json). Local headless check passed (tap plays audio, 4 choices, finish share+support,
   all 6 pages 200 with titles + FAQPage). Next: commit, deploy, verify live, IndexNow.
+- 02: DEPLOYED (bundle main-tjVu-VBp.js). Verified live on both hosts (titles, canonical, headless tap→audio, events). IndexNow 202.
+  Steps 6 (SFX + mute) and 7 (Geography/AccentGuessr links, Classic accent archive label + banner) shipped in the same deploy.
