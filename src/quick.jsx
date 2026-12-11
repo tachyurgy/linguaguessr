@@ -112,6 +112,16 @@ export function ShareButton({ text, game, onToast, label = "Share your result" }
   );
 }
 
+// The sister games, offered at every finish.
+function SisterLinks() {
+  return (
+    <div className="mode-links">
+      <a className="ml" href={LINKS.accentguessr} onClick={() => track("accentguessr_click", { where: "finish" })}><span>👂</span><b>AccentGuessr</b><small>guess the accent</small></a>
+      <a className="ml" href={LINKS.geography} onClick={() => track("geography_click", { where: "finish" })}><span>🗺</span><b>Geography</b><small>flags, capitals, maps</small></a>
+    </div>
+  );
+}
+
 function ModeLinks({ compact }) {
   const go = (slug) => () => track("mode_cta", { slug });
   return (
@@ -294,6 +304,7 @@ export default function QuickQuiz({
         </div>
         <div className="qq-cta-label">Ready for the real test?</div>
         <ModeLinks />
+        <SisterLinks />
       </div>
     );
   }
@@ -493,6 +504,7 @@ export function ScriptQuiz({ rounds = 10, h1, sub, onToast, path = "/guess-the-s
         <div className="row"><button className="btn ghost" onClick={again}>▶ Play {rounds} more</button></div>
         <div className="qq-cta-label">Now try it by ear</div>
         <ModeLinks />
+        <SisterLinks />
       </div>
     );
   }

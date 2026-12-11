@@ -190,7 +190,6 @@ export default function App() {
               near={cfg?.near || 1} guess={cfg?.guess || "choice"} path={PAGE === "home" ? "/" : `/${PAGE}/`}
               h1={staticH1 || "Whose voice is this?"} sub={cfg?.sub || "Real people, 38 languages. Hear a few seconds, name the language."}
               onToast={showToast}
-              banner={PAGE === "linguaguessr" ? <div className="renamed">🎉 <b>LinguaGuessr is now Hearabouts.</b> Same game, same voices, a name you can say out loud.</div> : null}
             />
           )}
           {PAGE === "home" && <HomeBelow stats={stats} onPick={start} onSupport={() => setSupportOpen(true)} />}
@@ -275,7 +274,7 @@ export function AccentBanner({ where }) {
   return (
     <a className="accent-banner" href={LINKS.accentguessr} onClick={() => window.lbtrack?.("accentguessr_click", { where })}>
       <span className="ab-new">NEW</span>
-      <span className="ab-text"><b>AccentGuessr: real people, real accents</b><small>Glasgow or Galway? Texas or Toronto? Our sister game.</small></span>
+      <span className="ab-text"><b>AccentGuessr: real people, real accents</b><small>Hong Kong or Beijing? Russia or Poland? Everyone speaks English: guess where they are from.</small></span>
       <span className="ab-go">Play →</span>
     </a>
   );
@@ -770,6 +769,7 @@ function Shell({ children, variant = "page", foot = true, onBrand, onMenu, onHow
           {onHow && <button className="iconbtn howbtn" title="How to play" onClick={onHow}>?</button>}
           {onMenu && <button className="menubtn" onClick={onMenu}>Menu</button>}
           <a className="geolink" href={LINKS.geography} title="More geography games: flags, capitals, borders, daily puzzles" onClick={() => window.lbtrack?.("geography_click", { where: "topnav" })}><span className="geoicon">🗺</span><span className="geotext">Geography</span></a>
+          <a className="geolink" href={LINKS.accentguessr} title="AccentGuessr: hear English, guess the accent" onClick={() => window.lbtrack?.("accentguessr_click", { where: "topnav" })}><span className="geoicon">👂</span><span className="geotext">Accents</span></a>
           <a className="suppill" href={LINKS.coffee} target="_blank" rel="noreferrer" title="Free, no ads, no account. Kept alive by players." onClick={() => window.lbtrack?.("support_click", { placement: "topbar", page: PAGE })}>♥ Support</a>
           <a className="hire" href={`https://levelbrook.com/hire/?ref=${BRAND.ref}`} target="_blank" rel="noreferrer" title="Levelbrook builds software like this — hire our team">Hire us</a>
         </div>
@@ -778,7 +778,7 @@ function Shell({ children, variant = "page", foot = true, onBrand, onMenu, onHow
       {!game && foot && (
         <div className="foot narrow">
           <div className="by">Free, no ads, no account · <a href={LINKS.coffee} target="_blank" rel="noreferrer" onClick={() => window.lbtrack?.("support_click", { placement: "footer", page: PAGE })}>☕ support it</a> · made by <b>Levelbrook</b> · <a href="#/about">who we are</a></div>
-          <div style={{ marginTop: 4 }}>More games: <a href={LINKS.geography} onClick={() => window.lbtrack?.("geography_click", { where: "footer" })}>Geography games</a> · <a href={LINKS.accentguessr} onClick={() => window.lbtrack?.("accentguessr_click", { where: "footer" })}>AccentGuessr</a></div>
+          <div style={{ marginTop: 4 }}>More games: <a href={LINKS.geography} onClick={() => window.lbtrack?.("geography_click", { where: "footer" })}>Geography games</a> · <a href={LINKS.accentguessr} onClick={() => window.lbtrack?.("accentguessr_click", { where: "footer" })}>AccentGuessr</a> · <a href={LINKS.all}>All games and tools</a></div>
           <div style={{ marginTop: 4 }}>Voices: short YouTube excerpts, Whisper-verified · Classic accent archive: The Speech Accent Archive (GMU)</div>
         </div>
       )}

@@ -9,6 +9,16 @@ Deploy command: `npm run build && npx wrangler pages deploy dist --project-name=
 
 ---
 
+## 2026-12-10 — New clip library; back to the LinguaGuessr name
+- **What deployed:** https://lingua.levelbrook.com (Pages `linguaguessr`), 1,430 clips, 38 languages (was 1,851).
+- **Changed:** every sports, news, politics and business clip is out (1,048 old ones had been flagged and never removed). 1,179 clips are
+  new: cooking, vlogs, stand-up, markets, conversations; audiobooks capped per language. Opening pool rescored. Brand back to LinguaGuessr,
+  hearabouts.levelbrook.com now 301s here, links to AccentGuessr, Geography and levelbrook.com/tools.
+- **How:** `audio_corpus_builder/apply_refresh.py` -> `MIN_CLIPS=18 finalize.py` -> `scripts/r2_sync.py` (gentle, retries 429; confirms every
+  clip is public) -> `scripts/score_lively.py` -> `scripts/build_pages.py` -> `npm run build` -> deploy from a staging dir that holds `functions/`.
+- **Verified:** all 1,430 mp3s public; live manifest count; phone-size browser: clip plays, no errors, no sideways scroll. Clips were judged
+  by transcript and topic, not by ear. Bonus dialect round now covers French, Portuguese and Spanish only (was 6 languages).
+
 ## 2026-12-08 — One tap to a voice: lively clips, share climax, support, SEO pages
 - **What deployed:** https://hearabouts.levelbrook.com + https://lingua.levelbrook.com (Pages project `linguaguessr`), bundle `main-tjVu-VBp.js`
   (Vite is multi-page now, so the entry is `main-*.js`, not `index-*.js`).

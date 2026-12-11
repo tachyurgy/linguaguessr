@@ -2,7 +2,7 @@
 """Write index.html and the SEO landing pages (<slug>/index.html) from one table.
 
 Every page is real, crawlable HTML: <title>, meta description, canonical on
-hearabouts.levelbrook.com, an H1 + intro inside #root (React replaces it with the
+lingua.levelbrook.com, an H1 + intro inside #root (React replaces it with the
 same H1 and the game), then 150-300 words of copy, a visible FAQ and a FAQPage
 JSON-LD block below the app. Vite builds each file as its own entry
 (vite.config.js reads the PAGES list from this script's output, pages.json).
@@ -12,34 +12,33 @@ JSON-LD block below the app. Vite builds each file as its own entry
 import json, os, html, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HOST = "https://hearabouts.levelbrook.com"
+HOST = "https://lingua.levelbrook.com"
 TODAY = datetime.date.today().isoformat()
 
 LINKS = [
-    ("/", "Hearabouts home"), ("/guess-the-language/", "Guess the language"),
+    ("/", "LinguaGuessr home"), ("/guess-the-language/", "Guess the language"),
     ("/language-guessing-game/", "Language guessing game"), ("/polyglot-test/", "Polyglot test"),
     ("/guess-the-script/", "Guess the script"), ("/geoguessr-for-languages/", "GeoGuessr for languages"),
-    ("/linguaguessr/", "LinguaGuessr"),
 ]
 
 PAGES = [
     {
         "slug": "", "page": "home",
-        "title": "Hearabouts: Guess the Language from a Real Voice (Free Game)",
-        "desc": "Guess the language game: tap once, hear a real person speaking, pick the language. 38 languages, 1,851 voices, a daily challenge and a world-map mode. Free, no account.",
+        "title": "LinguaGuessr: Guess the Language from a Real Voice (Free Game)",
+        "desc": "LinguaGuessr is the guess the language game: tap once, hear a real person speaking, pick the language. 38 languages, 1,430 voices, a daily challenge and a world-map mode. Free, no account.",
         "h1": "Whose voice is this?",
         "intro": "Tap once to hear a real person speaking one of 38 languages, then name it. Free, no ads, no account.",
         "copy": [
             ("A guess-the-language game made of real voices",
-             "Hearabouts plays you a few seconds of someone actually talking: a football commentator losing his mind, a grandmother in a cooking video, two friends arguing about a board game. You pick the language from four choices, then the reveal shows the flag, where the language is spoken, what they said and an English translation.",
-             "Every clip is a short excerpt of native speech from YouTube, and every one was checked by a speech model that had to hear the same language the clip claims to be. 1,851 voices across 38 languages, from Afrikaans to Vietnamese and Hawaiian."),
+             "LinguaGuessr plays you a few seconds of someone actually talking: a football commentator losing his mind, a grandmother in a cooking video, two friends arguing about a board game. You pick the language from four choices, then the reveal shows the flag, where the language is spoken, what they said and an English translation.",
+             "Every clip is a short excerpt of native speech from YouTube, and every one was checked by a speech model that had to hear the same language the clip claims to be. 1,430 voices across 38 languages, from Afrikaans to Vietnamese and Hawaiian."),
             ("Ways to play",
              "Start with the one-tap round above. When you want more, the Daily Challenge gives everyone on Earth the same five voices to pin on a world map, with a shareable emoji card and a streak. Expert mode asks you to drop a pin anywhere on the globe, the Polyglot Test counts how many languages you really recognise, and Guess the Script swaps your ears for your eyes."),
         ],
         "faq": [
-            ("Is Hearabouts free?", "Yes. No ads, no account, no download. It is kept alive by players who chip in."),
-            ("How many languages are there?", "38 languages and 1,851 voice clips, plus a classic archive of 874 English accent recordings."),
-            ("Was this called LinguaGuessr?", "Yes. LinguaGuessr is now Hearabouts. Same game, same voices, new name."),
+            ("Is LinguaGuessr free?", "Yes. No ads, no account, no download. It is kept alive by players who chip in."),
+            ("How many languages are there?", "38 languages and 1,430 voice clips, plus a classic archive of 874 English accent recordings."),
+            ("Was this called Hearabouts?", "For a while, yes. Hearabouts and LinguaGuessr are the same game with the same voices. The name is LinguaGuessr."),
         ],
     },
     {
@@ -126,34 +125,15 @@ PAGES = [
         "intro": "Hear a voice, then drop a pin where on Earth it is spoken. Five rounds.",
         "copy": [
             ("A free GeoGuessr alternative for your ears",
-             "GeoGuessr drops you on a street and asks where you are. Hearabouts drops you into a conversation. You hear a few seconds of a real person talking, then tap the world map where you think that language lives. The closer your pin, the more points: within a few hundred kilometres scores nearly full marks, the wrong continent scores almost nothing.",
+             "GeoGuessr drops you on a street and asks where you are. LinguaGuessr drops you into a conversation. You hear a few seconds of a real person talking, then tap the world map where you think that language lives. The closer your pin, the more points: within a few hundred kilometres scores nearly full marks, the wrong continent scores almost nothing.",
              "There is no account, no subscription and no time limit. Five voices make a round, and you can share your score as an emoji card."),
             ("Want more?",
              "The Daily Challenge is the same idea with five voices that are identical for everyone today, plus a streak. Expert mode adds a speed bonus and penalises replays. If you like map games, our Geography games cover flags, capitals, borders and outlines."),
         ],
         "faq": [
-            ("Is this affiliated with GeoGuessr?", "No. Hearabouts is an independent free game inspired by the map-guessing idea."),
+            ("Is this affiliated with GeoGuessr?", "No. LinguaGuessr is an independent free game inspired by the map-guessing idea."),
             ("How is the score calculated?", "Points fall off with the distance between your pin and the heartland of the language."),
             ("Do I need an account?", "No. It runs in your browser and keeps your streak on your device."),
-        ],
-    },
-    {
-        "slug": "linguaguessr", "page": "linguaguessr",
-        "title": "LinguaGuessr is now Hearabouts: Play the Language Game Free",
-        "desc": "LinguaGuessr is now Hearabouts. Same language guessing game, same real voices from 38 languages, new name. Tap once to play, no account.",
-        "h1": "LinguaGuessr is now Hearabouts",
-        "intro": "Same game, same voices, new name. Tap below and you are playing.",
-        "copy": [
-            ("What happened to LinguaGuessr?",
-             "Nothing bad. LinguaGuessr, the game where you hear someone speaking and guess the language and where it is spoken, now goes by Hearabouts. The old address lingua.levelbrook.com still works and shows the same game. Your streak and stats live in your browser, so they carry over on the same device and address.",
-             "Everything you liked is still here: the Daily Challenge with five voices that are the same for everyone, Expert mode with a pin on the world map, the dialect bonus for Spanish, Portuguese, French and others, and the classic English accent archive."),
-            ("What is new",
-             "A one-tap start, livelier voices first, a Polyglot Test that counts how many languages you recognise, Guess the Script for reading instead of listening, and a sister game, AccentGuessr, for real English accents."),
-        ],
-        "faq": [
-            ("Is LinguaGuessr still free?", "Yes. Hearabouts is free with no ads and no account."),
-            ("Does lingua.levelbrook.com still work?", "Yes, it serves the same game."),
-            ("Why the new name?", "Hearabouts is easier to say and remember, and it is not a riff on another game's name."),
         ],
     },
 ]
@@ -164,11 +144,11 @@ def page_html(p, script_src):
     e = html.escape
     faq_ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in p["faq"]]}
-    app_ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "Hearabouts" if not p["slug"] else p["h1"],
+    app_ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "LinguaGuessr" if not p["slug"] else p["h1"],
               "url": url, "applicationCategory": "GameApplication", "operatingSystem": "Any",
               "browserRequirements": "Requires JavaScript and audio playback", "description": p["desc"],
               "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-              "isPartOf": {"@type": "WebSite", "name": "Hearabouts", "url": HOST + "/"},
+              "isPartOf": {"@type": "WebSite", "name": "LinguaGuessr", "url": HOST + "/"},
               "author": {"@type": "Organization", "name": "Levelbrook", "url": "https://levelbrook.com/"}}
     copy = "\n".join(
         f'      <h2>{e(h)}</h2>\n' + "\n".join(f"      <p>{e(t)}</p>" for t in paras) for h, *paras in p["copy"])
@@ -183,7 +163,7 @@ def page_html(p, script_src):
     <title>{e(p["title"])}</title>
     <meta name="description" content="{e(p["desc"])}" />
     <link rel="canonical" href="{url}" />
-    <meta property="og:site_name" content="Hearabouts" />
+    <meta property="og:site_name" content="LinguaGuessr" />
     <meta property="og:title" content="{e(p["title"])}" />
     <meta property="og:description" content="{e(p["desc"])}" />
     <meta property="og:type" content="website" />
@@ -203,16 +183,17 @@ def page_html(p, script_src):
       <div style="max-width:560px;margin:0 auto;padding:24px 20px;text-align:center;font-family:system-ui,sans-serif">
         <h1>{e(p["h1"])}</h1>
         <p>{e(p["intro"])}</p>
-        <noscript><p>Hearabouts needs JavaScript to play audio. The rules and FAQ are below.</p></noscript>
+        <noscript><p>LinguaGuessr needs JavaScript to play audio. The rules and FAQ are below.</p></noscript>
       </div>
     </div>
     <main class="seo">
 {copy}
       <h2>Questions</h2>
 {faq}
-      <h2>More to play</h2>
-      <p class="seo-links">{links} <a href="https://accentguessr.levelbrook.com/?ref=hearabouts">AccentGuessr</a> <a href="https://geography.levelbrook.com/?ref=hearabouts">Geography games</a></p>
-      <footer>Hearabouts is free, with no ads and no account, and is kept alive by players: <a href="https://buymeacoffee.com/tachyurgy">Buy Me a Coffee</a> · <a href="https://www.patreon.com/cw/tachyurgy">Patreon</a>. Made by <a href="https://levelbrook.com/">Levelbrook</a>. Voice clips are short excerpts of public YouTube videos; rights stay with the original uploaders.</footer>
+      <p class="seo-links">{links}</p>
+      <h2>More free games</h2>
+      <p class="seo-links"><a href="https://accentguessr.levelbrook.com/?ref=linguaguessr">AccentGuessr: guess the accent</a> <a href="https://geography.levelbrook.com/?ref=linguaguessr">Geography games: flags, capitals, maps</a> <a href="https://quiz.levelbrook.com/?ref=linguaguessr">Name everything</a> <a href="https://bigger.levelbrook.com/?ref=linguaguessr">Which is bigger?</a> <a href="https://german.levelbrook.com/?ref=linguaguessr">German practice</a> <a href="https://levelbrook.com/tools/?ref=linguaguessr">All games and tools</a></p>
+      <footer>LinguaGuessr is free, with no ads and no account, and is kept alive by players: <a href="https://buymeacoffee.com/tachyurgy">Buy Me a Coffee</a> · <a href="https://www.patreon.com/cw/tachyurgy">Patreon</a>. Made by <a href="https://levelbrook.com/">Levelbrook</a>. Voice clips are short excerpts of public YouTube videos; rights stay with the original uploaders.</footer>
     </main>
     <script type="module" src="{script_src}"></script>
     <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "2711f3aff4474a4f8b087754eeacd02a"}}'></script><!-- End Cloudflare Web Analytics -->

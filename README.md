@@ -1,4 +1,4 @@
-# 🌍 Hearabouts (formerly LinguaGuessr)
+# LinguaGuessr
 
 **Hear the world. Guess where.** A "GeoGuessr for the ear": you hear a short fragment of
 real human speech and have to name the language — and drop a pin where on Earth it's spoken.

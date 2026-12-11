@@ -1,22 +1,13 @@
-// The game answers on hearabouts.levelbrook.com (canonical) and lingua.levelbrook.com
-// (the old LinguaGuessr address). Since 2026-12-08 the static HTML, sitemap and
-// robots.txt already name Hearabouts at hearabouts.levelbrook.com, so both hosts
-// serve identical pages whose canonical points at hearabouts. This only rewrites
-// any stray lingua.levelbrook.com URL in HTML/XML/text served on the hearabouts
-// host (it must NOT rename "LinguaGuessr": /linguaguessr/ explains the rename).
-const TEXTY = /text\/html|text\/plain|xml/;
+// LinguaGuessr lives at lingua.levelbrook.com. The old name's host (hearabouts) and the old
+// rename splash (/linguaguessr/) 301 there. /e (the analytics collector) is left alone so
+// pages still open on the old host keep reporting.
 export async function onRequest({ request, next }) {
-  const res = await next();
-  const host = new URL(request.url).hostname;
-  if (!/hearabouts/i.test(host)) return res;
-  const ct = res.headers.get("content-type") || "";
-  if (!TEXTY.test(ct)) return res;
-  const body = await res.text();
-  if (!body.includes("lingua.levelbrook.com")) {
-    return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers });
+  const u = new URL(request.url);
+  if (/^\/linguaguessr\/?$/.test(u.pathname)) {
+    return Response.redirect("https://lingua.levelbrook.com/" + u.search, 301);
   }
-  const h = new Headers(res.headers);
-  h.delete("content-length");
-  return new Response(body.replaceAll("lingua.levelbrook.com", "hearabouts.levelbrook.com"),
-    { status: res.status, statusText: res.statusText, headers: h });
+  if (/^hearabouts\./i.test(u.hostname) && u.pathname !== "/e" && (request.method === "GET" || request.method === "HEAD")) {
+    return Response.redirect("https://lingua.levelbrook.com" + u.pathname + u.search, 301);
+  }
+  return next();
 }

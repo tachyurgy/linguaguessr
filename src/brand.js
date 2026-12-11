@@ -1,16 +1,13 @@
-// The game answers on two hosts: hearabouts.levelbrook.com (canonical, the name
-// it goes by now) and lingua.levelbrook.com (the original LinguaGuessr URL).
-// Since 2026-12-08 both hosts show the Hearabouts brand and every share/canonical
-// URL points at hearabouts.levelbrook.com; only the ref tag remembers the host.
-const host = typeof location !== "undefined" ? location.hostname : "";
-export const HEARABOUTS = !/lingua\./i.test(host);
+// LinguaGuessr at lingua.levelbrook.com (canonical). hearabouts.levelbrook.com, a name the game
+// used from 2026-09 to 2026-12, 301s here (functions/_middleware.js).
 export const BRAND = {
-  name: "Hearabouts", a: "Hear", b: "abouts", host: "hearabouts.levelbrook.com",
-  ref: HEARABOUTS ? "hearabouts" : "linguaguessr",
+  name: "LinguaGuessr", a: "Lingua", b: "Guessr", host: "lingua.levelbrook.com",
+  ref: "linguaguessr",
 };
 export const LINKS = {
-  geography: `https://geography.levelbrook.com/?ref=hearabouts`,
-  accentguessr: `https://accentguessr.levelbrook.com/?ref=hearabouts`,
+  geography: `https://geography.levelbrook.com/?ref=linguaguessr`,
+  accentguessr: `https://accentguessr.levelbrook.com/?ref=linguaguessr`,
+  all: "https://levelbrook.com/tools/?ref=linguaguessr",
   coffee: "https://buymeacoffee.com/tachyurgy",
   patreon: "https://www.patreon.com/cw/tachyurgy",
 };
